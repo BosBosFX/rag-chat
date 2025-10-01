@@ -1,0 +1,45 @@
+spring:
+  jpa:
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+        use_sql_comments: false
+        generate_statistics: false
+
+  flyway:
+    clean-disabled: true
+
+server:
+  error:
+    include-stacktrace: never
+    include-exception: false
+  compression:
+    enabled: true
+    mime-types: application/json,application/xml,text/html,text/xml,text/plain
+
+# Production Logging
+logging:
+  level:
+    root: WARN
+    com.ragchat: INFO
+    org.springframework.web: WARN
+    org.springframework.security: WARN
+    org.hibernate.SQL: false
+    org.hibernate.type.descriptor.sql.BasicBinder: false
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg - traceId=%X{traceId} userId=%X{userId}%n"
+  file:
+    name: /var/log/rag-chat-service/application.log
+    max-size: 50MB
+    max-history: 60
+
+# Actuator - Restricted in production
+management:
+  endpoint:
+    health:
+      show-details: when-authorized
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus

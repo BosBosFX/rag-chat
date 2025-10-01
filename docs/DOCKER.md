@@ -1,0 +1,573 @@
+# Docker Guide
+
+Complete guide for running the RAG Chat Storage Microservice with Docker.
+
+## Table of Contents
+
+- [Services](#services)
+- [Quick Start](#quick-start)
+- [Docker Commands](#docker-commands)
+- [Configuration](#configuration)
+- [Accessing Services](#accessing-services)
+- [Troubleshooting](#troubleshooting)
+
+---
+
+## Services
+
+The docker-compose.yml defines 4 services:
+
+### 1. PostgreSQL (Database)
+
+- **Image:** postgres:15-alpine
+- **Container:** ragchat-postgres
+- **Port:** 5432
+- **Volume:** postgres_data (persistent)
+- **Health Check:** pg_isready
+
+### 2. pgAdmin (Database Management UI)
+
+- **Image:** dpage/pgadmin4:latest
+- **Container:** ragchat-pgadmin
+- **Port:** 5050
+- **Volume:** pgadmin_data (persistent)
+- **Depends on:** PostgreSQL
+
+### 3. Redis (Optional - Future Use)
+
+- **Image:** redis:7-alpine
+- **Container:** ragchat-redis
+- **Port:** 6379
+- **Volume:** redis_data (persistent)
+- **Profile:** redis (start with `--profile redis`)
+
+### 4. Application (RAG Chat Service)
+
+- **Build:** From Dockerfile (multi-stage)
+- **Container:** ragchat-app
+- **Port:** 8080
+- **Depends on:** PostgreSQL
+- **Health Check:** /actuator/health
+
+---
+
+## Quick Start
+
+### Start All Services
+
+```bash
+# Build and start PostgreSQL + pgAdmin + Application
+docker-compose up --build
+
+# Start in detached mode (background)
+docker-compose up --build -d
+```
+
+### Start Individual Services
+
+```bash
+# Only PostgreSQL
+docker-compose up -d postgres
+
+# PostgreSQL + pgAdmin
+docker-compose up -d postgres pgadmin
+
+# With Redis (optional)
+docker-compose --profile redis up -d
+```
+
+### Stop Services
+
+```bash
+# Stop all services
+docker-compose down
+
+# Stop and remove volumes (deletes data!)
+docker-compose down -v
+
+# Stop specific service
+docker-compose stop app
+```
+
+---
+
+## Docker Commands
+
+### View Logs
+
+```bash
+# All services
+docker-compose logs -f
+
+# Specific service
+docker-compose logs -f app
+docker-compose logs -f postgres
+
+# Last 100 lines
+docker-compose logs --tail=100 app
+```
+
+### Check Status
+
+```bash
+# List all containers
+docker-compose ps
+
+# Detailed info
+docker-compose ps -a
+```
+
+### Restart Services
+
+```bash
+# Restart all
+docker-compose restart
+
+# Restart specific service
+docker-compose restart app
+```
+
+### Rebuild Application
+
+```bash
+# Rebuild and restart app only
+docker-compose up --build -d app
+
+# Force rebuild (no cache)
+docker-compose build --no-cache app
+docker-compose up -d app
+```
+
+### Execute Commands in Containers
+
+```bash
+# PostgreSQL - psql shell
+docker exec -it ragchat-postgres psql -U postgres -d ragchat
+
+# Application - bash shell
+docker exec -it ragchat-app sh
+
+# PostgreSQL - run SQL
+docker exec ragchat-postgres psql -U postgres -d ragchat -c "SELECT COUNT(*) FROM chat_sessions;"
+```
+
+---
+
+## Configuration
+
+### Environment Variables
+
+Create a `.env` file in the project root (or use `.env.example` as template):
+
+```env
+# Database
+DB_NAME=ragchat
+DB_USERNAME=postgres
+DB_PASSWORD=your_secure_password
+
+# API Keys
+API_KEY_1=frontend_key_change_in_production
+API_KEY_2=mobile_key_change_in_production
+API_KEY_3=admin_key_change_in_production
+
+# pgAdmin
+PGADMIN_EMAIL=admin@ragchat.com
+PGADMIN_PASSWORD=admin
+
+# Application
+SERVER_PORT=8080
+SPRING_PROFILES_ACTIVE=dev
+```
+
+### Custom docker-compose.override.yml
+
+For local development customizations:
+
+```yaml
+# docker-compose.override.yml
+version: "3.8"
+
+services:
+  app:
+    environment:
+      - JAVA_OPTS=-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005
+    ports:
+      - "5005:5005" # Remote debugging
+```
+
+---
+
+## Accessing Services
+
+### Application API
+
+```bash
+# Check health
+curl http://localhost:8080/actuator/health
+
+# Swagger UI
+open http://localhost:8080/swagger-ui.html
+
+# Test API
+curl -H "X-API-Key: dev-frontend-key-12345" \
+  "http://localhost:8080/api/v1/sessions?userId=user123"
+```
+
+### pgAdmin (Database UI)
+
+1. Open browser: **http://localhost:5050**
+2. Login:
+   - Email: `admin@ragchat.com`
+   - Password: `admin`
+3. Add Server:
+   - Name: RAG Chat DB
+   - Host: `postgres` (container name)
+   - Port: `5432`
+   - Database: `ragchat`
+   - Username: `postgres`
+   - Password: as configured in .env
+
+### PostgreSQL (Direct Connection)
+
+```bash
+# From host machine
+psql -h localhost -p 5432 -U postgres -d ragchat
+
+# Using Docker exec
+docker exec -it ragchat-postgres psql -U postgres -d ragchat
+```
+
+### Redis (When Enabled)
+
+```bash
+# Redis CLI
+docker exec -it ragchat-redis redis-cli
+
+# With password
+docker exec -it ragchat-redis redis-cli -a your_redis_password
+
+# Test connection
+docker exec ragchat-redis redis-cli ping
+```
+
+---
+
+## Dockerfile Explanation
+
+### Multi-Stage Build
+
+**Stage 1: Build**
+
+```dockerfile
+FROM maven:3.9-eclipse-temurin-17 AS build
+```
+
+- Uses Maven with Java 17
+- Downloads dependencies
+- Compiles and packages the application
+- Creates JAR file in `/app/target/`
+
+**Stage 2: Runtime**
+
+```dockerfile
+FROM eclipse-temurin:17-jre-alpine
+```
+
+- Lightweight Alpine Linux with JRE 17
+- Non-root user for security
+- Only includes the JAR file
+- ~200MB final image size
+
+### Health Check
+
+The Dockerfile includes a health check:
+
+```dockerfile
+HEALTHCHECK --interval=30s --timeout=3s --start-period=40s --retries=3 \
+  CMD wget --no-verbose --tries=1 --spider http://localhost:8080/actuator/health || exit 1
+```
+
+- Checks every 30 seconds
+- Waits 40 seconds for app to start
+- Uses Spring Actuator health endpoint
+
+---
+
+## Troubleshooting
+
+### Application Won't Start
+
+**Check application logs:**
+
+```bash
+docker-compose logs app
+```
+
+**Common issues:**
+
+1. **Port already in use:**
+
+```bash
+# Change port in .env
+SERVER_PORT=8081
+```
+
+2. **Database connection failed:**
+
+```bash
+# Check PostgreSQL is running
+docker-compose ps postgres
+
+# Check PostgreSQL logs
+docker-compose logs postgres
+```
+
+3. **Flyway migration error:**
+
+```bash
+# Access database and repair
+docker exec ragchat-postgres psql -U postgres -d ragchat
+
+# In psql:
+SELECT * FROM flyway_schema_history;
+
+# Repair migrations (from host)
+mvn flyway:repair -Dflyway.url=jdbc:postgresql://localhost:5432/ragchat \
+  -Dflyway.user=postgres -Dflyway.password=postgres
+```
+
+### PostgreSQL Issues
+
+**Container won't start:**
+
+```bash
+# Check logs
+docker-compose logs postgres
+
+# Remove old volume and restart
+docker-compose down -v
+docker-compose up -d postgres
+```
+
+**Connection refused:**
+
+```bash
+# Check if port is exposed
+docker-compose ps postgres
+
+# Test connection
+docker exec ragchat-postgres pg_isready -U postgres
+```
+
+### pgAdmin Issues
+
+**Can't connect to database:**
+
+- Use hostname: `postgres` (not `localhost`)
+- Ensure PostgreSQL container is running
+- Check credentials match .env file
+
+**Forgot password:**
+
+```bash
+# Reset by removing volume
+docker-compose down
+docker volume rm rag-chat_pgadmin_data
+docker-compose up -d pgadmin
+```
+
+### Performance Issues
+
+**Slow queries:**
+
+```bash
+# Increase database pool size in .env
+DB_POOL_SIZE=20
+
+# Check database stats
+docker exec ragchat-postgres psql -U postgres -d ragchat -c "
+SELECT schemaname, tablename, n_live_tup, n_dead_tup
+FROM pg_stat_user_tables;
+"
+```
+
+**High memory usage:**
+
+```bash
+# Limit Java heap size in docker-compose.yml
+environment:
+  - JAVA_OPTS=-Xmx512m -Xms256m
+```
+
+---
+
+## Data Management
+
+### Backup Database
+
+```bash
+# Backup to file
+docker exec ragchat-postgres pg_dump -U postgres ragchat > backup.sql
+
+# Backup to compressed file
+docker exec ragchat-postgres pg_dump -U postgres ragchat | gzip > backup.sql.gz
+```
+
+### Restore Database
+
+```bash
+# From SQL file
+docker exec -i ragchat-postgres psql -U postgres ragchat < backup.sql
+
+# From compressed file
+gunzip -c backup.sql.gz | docker exec -i ragchat-postgres psql -U postgres ragchat
+```
+
+### Reset Database
+
+```bash
+# Stop application
+docker-compose stop app
+
+# Drop and recreate database
+docker exec ragchat-postgres psql -U postgres -c "DROP DATABASE ragchat;"
+docker exec ragchat-postgres psql -U postgres -c "CREATE DATABASE ragchat;"
+
+# Restart application (Flyway will run migrations)
+docker-compose up -d app
+```
+
+---
+
+## Production Deployment
+
+### Production docker-compose.yml
+
+Create `docker-compose.prod.yml`:
+
+```yaml
+version: "3.8"
+
+services:
+  app:
+    image: rag-chat-service:1.0.0
+    restart: always
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_HOST: ${DB_HOST}
+      DB_PASSWORD: ${DB_PASSWORD}
+      API_KEY_1: ${API_KEY_1}
+      API_KEY_2: ${API_KEY_2}
+      API_KEY_3: ${API_KEY_3}
+    ports:
+      - "8080:8080"
+    networks:
+      - app-network
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 1G
+        reservations:
+          cpus: "0.5"
+          memory: 512M
+
+networks:
+  app-network:
+    external: true
+```
+
+**Deploy:**
+
+```bash
+docker-compose -f docker-compose.prod.yml up -d
+```
+
+### Environment-Specific Builds
+
+```bash
+# Build for production
+docker build -t rag-chat-service:prod \
+  --build-arg SPRING_PROFILE=prod .
+
+# Tag for registry
+docker tag rag-chat-service:1.0.0 your-registry/rag-chat-service:1.0.0
+
+# Push to registry
+docker push your-registry/rag-chat-service:1.0.0
+```
+
+---
+
+## Monitoring with Docker
+
+### View Resource Usage
+
+```bash
+# Real-time stats
+docker stats ragchat-app ragchat-postgres
+
+# One-time stats
+docker stats --no-stream
+```
+
+### Container Health
+
+```bash
+# Check health status
+docker inspect ragchat-app --format='{{.State.Health.Status}}'
+
+# View health check logs
+docker inspect ragchat-app --format='{{json .State.Health}}' | jq '.'
+```
+
+---
+
+## Network & Volumes
+
+### Inspect Network
+
+```bash
+# List networks
+docker network ls
+
+# Inspect bridge network
+docker network inspect rag-chat_ragchat-network
+```
+
+### Manage Volumes
+
+```bash
+# List volumes
+docker volume ls | grep rag-chat
+
+# Inspect volume
+docker volume inspect rag-chat_postgres_data
+
+# Backup volume
+docker run --rm \
+  -v rag-chat_postgres_data:/data \
+  -v $(pwd):/backup \
+  alpine tar czf /backup/postgres-backup.tar.gz /data
+```
+
+---
+
+## CI/CD Integration
+
+### Build in CI Pipeline
+
+```bash
+# Build without cache
+docker build --no-cache -t rag-chat-service:latest .
+
+# Build with specific version
+docker build -t rag-chat-service:${GIT_TAG} .
+
+# Multi-platform build
+docker buildx build --platform linux/amd64,linux/arm64 -t rag-chat-service:latest .
+```
+
+---
+
+**For local development tips, see [README.md](../README.md)**

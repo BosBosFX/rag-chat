@@ -1,0 +1,110 @@
+spring:
+  application:
+    name: rag-chat-service
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:ragchat}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:password}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+      minimum-idle: ${DB_POOL_MIN_IDLE:2}
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        default_schema: public
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+    validate-on-migrate: true
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: always
+    include-binding-errors: always
+    include-stacktrace: never
+  shutdown: graceful
+
+# API Configuration
+api:
+  keys:
+    - key: ${API_KEY_1:dev-frontend-key-12345}
+      description: "Frontend Application"
+      rate-limit: ${API_KEY_1_RATE_LIMIT:100}
+    - key: ${API_KEY_2:dev-mobile-key-67890}
+      description: "Mobile Application"
+      rate-limit: ${API_KEY_2_RATE_LIMIT:50}
+    - key: ${API_KEY_3:dev-admin-key-11111}
+      description: "Admin Dashboard"
+      rate-limit: ${API_KEY_3_RATE_LIMIT:200}
+
+# Pagination Configuration
+pagination:
+  default-page-size: ${PAGINATION_DEFAULT_SIZE:20}
+  max-page-size: ${PAGINATION_MAX_SIZE:100}
+
+# CORS Configuration
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:4200}
+  allowed-methods: GET,POST,PUT,DELETE,OPTIONS
+  allowed-headers: "*"
+  exposed-headers: X-Total-Count,X-Page-Number,X-Page-Size
+  allow-credentials: true
+  max-age: 3600
+
+# Actuator Configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+      base-path: /actuator
+  endpoint:
+    health:
+      show-details: when-authorized
+      probes:
+        enabled: true
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+
+# Logging Configuration
+logging:
+  level:
+    root: INFO
+    com.ragchat: DEBUG
+    org.springframework.web: INFO
+    org.springframework.security: INFO
+    org.hibernate.SQL: ${SQL_LOGGING:false}
+    org.hibernate.type.descriptor.sql.BasicBinder: ${SQL_LOGGING:false}
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg - traceId=%X{traceId} userId=%X{userId}%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg - traceId=%X{traceId} userId=%X{userId}%n"
+  file:
+    name: logs/rag-chat-service.log
+    max-size: 10MB
+    max-history: 30

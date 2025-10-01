@@ -1,0 +1,38 @@
+# Git
+.git
+.gitignore
+
+# IDE
+.idea
+.vscode
+*.iml
+*.ipr
+*.iws
+
+# Build outputs
+target/
+*.jar
+*.war
+
+# Environment
+.env
+.env.local
+
+# Documentation
+*.md
+!README.md
+
+# Logs
+logs/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test
+**/test/
+
+# Maven wrapper (optional)
+.mvn/wrapper/maven-wrapper.jar
+

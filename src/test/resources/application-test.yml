@@ -1,0 +1,46 @@
+spring:
+  datasource:
+    url: jdbc:tc:postgresql:15-alpine:///test
+    driver-class-name: org.testcontainers.jdbc.ContainerDatabaseDriver
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+
+  flyway:
+    enabled: true
+    clean-disabled: false
+
+  # Disable Redis for tests
+  data:
+    redis:
+      repositories:
+        enabled: false
+
+# Test configuration
+api:
+  keys:
+    - key: test-api-key-1
+      description: "Test Key 1"
+      rate-limit: 1000
+    - key: test-api-key-2
+      description: "Test Key 2"
+      rate-limit: 500
+    - key: test-rate-limit-10
+      description: "Rate Limit Test Key - 10 req/min"
+      rate-limit: 10
+    - key: test-rate-limit-5
+      description: "Rate Limit Test Key - 5 req/min"
+      rate-limit: 5
+
+pagination:
+  default-page-size: 5
+  max-page-size: 20
+
+logging:
+  level:
+    root: INFO
+    com.ragchat: DEBUG
+    org.testcontainers: INFO
+    tc: INFO
