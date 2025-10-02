@@ -2,7 +2,6 @@ package com.ragchat.config;
 
 import io.github.bucket4j.Bandwidth;
 import io.github.bucket4j.Bucket;
-import io.github.bucket4j.Refill;
 import java.time.Duration;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -28,9 +27,12 @@ public class RateLimitConfig {
   private Bucket createBucket(String apiKey) {
     Integer rateLimit = apiKeyProperties.getRateLimitForKey(apiKey);
 
-    // Create bandwidth: capacity = rate limit, refill = same amount per minute
+    // Create bandwidth: capacity = rate limit, refills fully every minute
     Bandwidth bandwidth =
-        Bandwidth.classic(rateLimit, Refill.intervally(rateLimit, Duration.ofMinutes(1)));
+        Bandwidth.builder()
+            .capacity(rateLimit)
+            .refillIntervally(rateLimit, Duration.ofMinutes(1))
+            .build();
 
     return Bucket.builder().addLimit(bandwidth).build();
   }
