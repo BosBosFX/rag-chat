@@ -7,16 +7,14 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-/**
- * Request DTO for renaming a chat session
- */
+/** Request DTO for renaming a chat session */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 public class RenameSessionRequest {
 
-    @NotBlank(message = "Session name is required")
-    @Size(max = 500, message = "Session name must not exceed 500 characters")
-    private String sessionName;
+  @NotBlank(message = "Session name is required")
+  @Size(max = 500, message = "Session name must not exceed 500 characters")
+  private String sessionName;
 }

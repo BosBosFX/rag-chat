@@ -550,7 +550,7 @@ This project is licensed under the MIT License.
 
 ## 👥 Authors
 
-- **Northbay Team** - [support@northbay.com](mailto:support@northbay.com)
+- **Northbay Team**
 
 ## 🙏 Acknowledgments
 
@@ -569,6 +569,7 @@ For comprehensive documentation, see:
 
 - **[📖 API Examples](docs/API_EXAMPLES.md)** - Complete cURL examples and request/response samples
 - **[🐳 Docker Guide](docs/DOCKER.md)** - Docker setup, commands, and troubleshooting
+- **[✨ Code Quality](docs/CODE_QUALITY.md)** - Spotless & Checkstyle setup and usage guide
 - **[📋 Functional Requirements](docs/FRD.MD)** - Complete specifications and implementation checklist
 - **[🔧 Technical Decisions](docs/AGENT.MD)** - Implementation plan and technical choices
 - **[📊 Project Summary](docs/PROJECT_SUMMARY.md)** - Project overview and statistics

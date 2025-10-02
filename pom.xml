@@ -31,6 +31,11 @@
         <springdoc.version>2.2.0</springdoc.version>
         <testcontainers.version>1.19.3</testcontainers.version>
         <logstash-logback.version>7.4</logstash-logback.version>
+        
+        <!-- Code Quality Plugin Versions -->
+        <spotless.version>2.41.1</spotless.version>
+        <checkstyle.version>3.3.1</checkstyle.version>
+        <google-java-format.version>1.19.1</google-java-format.version>
     </properties>
 
     <dependencies>
@@ -258,6 +263,73 @@
                                 </rule>
                             </rules>
                         </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- Spotless - Code Formatter -->
+            <plugin>
+                <groupId>com.diffplug.spotless</groupId>
+                <artifactId>spotless-maven-plugin</artifactId>
+                <version>${spotless.version}</version>
+                <configuration>
+                    <java>
+                        <!-- Use Google Java Format -->
+                        <googleJavaFormat>
+                            <version>${google-java-format.version}</version>
+                            <style>GOOGLE</style>
+                        </googleJavaFormat>
+                        
+                        <!-- Remove unused imports -->
+                        <removeUnusedImports/>
+                        
+                        <!-- Trim trailing whitespace -->
+                        <trimTrailingWhitespace/>
+                        
+                        <!-- End files with newline -->
+                        <endWithNewline/>
+                        
+                        <!-- Format all Java files -->
+                        <includes>
+                            <include>src/main/java/**/*.java</include>
+                            <include>src/test/java/**/*.java</include>
+                        </includes>
+                    </java>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <!-- Check formatting during validate phase -->
+                            <goal>check</goal>
+                        </goals>
+                        <phase>validate</phase>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- Checkstyle - Code Style Checker -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-checkstyle-plugin</artifactId>
+                <version>${checkstyle.version}</version>
+                <configuration>
+                    <!-- Use Google's Java Style Guide -->
+                    <configLocation>google_checks.xml</configLocation>
+                    <consoleOutput>true</consoleOutput>
+                    <violationSeverity>warning</violationSeverity>
+                    <!-- Set to false to warn but not fail build -->
+                    <failOnViolation>false</failOnViolation>
+                    <includeTestSourceDirectory>true</includeTestSourceDirectory>
+                    <!-- Maximum 200 violations before failing (prevents build break) -->
+                    <maxAllowedViolations>200</maxAllowedViolations>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>checkstyle-validation</id>
+                        <phase>validate</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
                     </execution>
                 </executions>
             </plugin>

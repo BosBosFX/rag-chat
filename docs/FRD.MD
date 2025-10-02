@@ -162,8 +162,6 @@ CREATE TABLE chat_messages (
 
 - `V1__create_chat_sessions_table.sql`
 - `V2__create_chat_messages_table.sql`
-- `V3__add_indexes_for_performance.sql`
-- `V4__add_session_search_index.sql`
 
 ---
 

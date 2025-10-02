@@ -6,15 +6,13 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-/**
- * Request DTO for setting favorite status of a session
- */
+/** Request DTO for setting favorite status of a session */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 public class SetFavoriteRequest {
 
-    @NotNull(message = "Favorite status is required")
-    private Boolean isFavorite;
+  @NotNull(message = "Favorite status is required")
+  private Boolean isFavorite;
 }

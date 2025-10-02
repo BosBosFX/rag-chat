@@ -402,14 +402,7 @@ docker-compose up --build -d
    - Troubleshooting
    - Production deployment
 
-6. **DEPLOYMENT.md** (13KB)
-
-   - Kubernetes deployment
-   - Cloud platform guides
-   - Security checklist
-   - Scaling strategies
-
-7. **PROJECT_SUMMARY.md** (This file)
+6. **PROJECT_SUMMARY.md** (This file)
    - Project overview
    - Statistics & metrics
    - Feature summary
@@ -450,17 +443,6 @@ docker-compose up --build -d
 docker build -t rag-chat-service:1.0.0 .
 docker run -p 8080:8080 rag-chat-service:1.0.0
 ```
-
-### 3. Kubernetes
-
-- Full manifests provided in DEPLOYMENT.md
-- Includes secrets, configmaps, services, ingress
-
-### 4. Cloud Platforms
-
-- AWS ECS/Fargate
-- Google Cloud Run
-- Azure Container Instances
 
 ---
 
@@ -538,14 +520,6 @@ docker run -p 8080:8080 rag-chat-service:1.0.0
 
 ---
 
-## 📞 Support & Contact
-
-**Team:** Northbay Team  
-**Email:** support@northbay.com  
-**Documentation:** See all .md files in project root
-
----
-
 ## 🏆 Achievement Summary
 
 **🎉 Project Successfully Completed!**
@@ -565,8 +539,6 @@ docker run -p 8080:8080 rag-chat-service:1.0.0
 **Test Coverage:** Excellent (66 tests)
 
 ---
-
-**Built with ❤️ using Java 17 & Spring Boot 3.2.0**
 
 **Version:** 1.0.0  
 **Status:** Production-Ready ✅  
