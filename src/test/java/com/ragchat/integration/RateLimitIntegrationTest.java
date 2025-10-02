@@ -63,7 +63,6 @@ class RateLimitIntegrationTest {
 
     // Make requests until rate limit is exceeded
     // API key has limit of 5 requests per minute
-    int successfulRequests = 0;
     boolean rateLimitHit = false;
 
     for (int i = 0; i < 10; i++) {
@@ -78,9 +77,7 @@ class RateLimitIntegrationTest {
               .extract()
               .statusCode();
 
-      if (statusCode == 201) {
-        successfulRequests++;
-      } else if (statusCode == 429) {
+      if (statusCode == 429) {
         rateLimitHit = true;
 
         // Verify 429 response has proper headers

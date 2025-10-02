@@ -5,6 +5,8 @@ Production-ready backend microservice to store and manage chat histories generat
 [![Java](https://img.shields.io/badge/Java-17-orange.svg)](https://www.oracle.com/java/)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2.0-brightgreen.svg)](https://spring.io/projects/spring-boot)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-blue.svg)](https://www.postgresql.org/)
+[![Coverage](https://img.shields.io/badge/Coverage-55%25-yellow.svg)](target/site/jacoco/index.html)
+[![Tests](https://img.shields.io/badge/Tests-66%20passing-brightgreen.svg)](#testing)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ## 📋 Table of Contents

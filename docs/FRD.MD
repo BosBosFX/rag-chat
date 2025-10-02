@@ -927,12 +927,12 @@ CREATE TABLE chat_messages (
   - Test multiple API keys
   - Test endpoint protection
 
-#### **Task 6.7: Test Coverage**
+#### **Task 6.7: Test Coverage** ✅
 
 - [x] Configure JaCoCo plugin
 - [x] Set coverage threshold: 80%
 - [x] Generate coverage report
-- [ ] Add coverage badge to README (Phase 7)
+- [x] Add coverage badge to README (Phase 7)
 
 ---
 

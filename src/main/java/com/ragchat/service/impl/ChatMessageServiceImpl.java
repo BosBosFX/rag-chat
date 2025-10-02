@@ -35,10 +35,9 @@ public class ChatMessageServiceImpl implements ChatMessageService {
     log.debug("Creating message in session: {} for user: {}", sessionId, userId);
 
     // Verify session exists and belongs to user
-    ChatSession session =
-        sessionRepository
-            .findByIdAndUserIdAndDeletedAtIsNull(sessionId, userId)
-            .orElseThrow(() -> new ResourceNotFoundException("Session", sessionId));
+    ChatSession session = sessionRepository
+        .findByIdAndUserIdAndDeletedAtIsNull(sessionId, userId)
+        .orElseThrow(() -> new ResourceNotFoundException("Session", sessionId));
 
     // Validate context size if present
     if (request.getRetrievedContext() != null && !request.getRetrievedContext().isEmpty()) {
@@ -70,9 +69,7 @@ public class ChatMessageServiceImpl implements ChatMessageService {
         .orElseThrow(() -> new ResourceNotFoundException("Session", sessionId));
 
     // Fetch messages with user validation in query
-    Page<ChatMessage> messages =
-        messageRepository.findBySessionIdAndUserId(sessionId, userId, pageable);
-
+    Page<ChatMessage> messages = messageRepository.findBySessionIdAndUserId(sessionId, userId, pageable);
     return messages.map(messageMapper::toDTO);
   }
 }
