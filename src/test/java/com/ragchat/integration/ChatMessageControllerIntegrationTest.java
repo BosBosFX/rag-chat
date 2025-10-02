@@ -3,6 +3,7 @@ package com.ragchat.integration;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.*;
 
+import com.ragchat.config.TestContainersConfig;
 import com.ragchat.dto.request.CreateMessageRequest;
 import com.ragchat.dto.request.CreateSessionRequest;
 import com.ragchat.dto.response.SessionDTO;
@@ -20,11 +21,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.ContextConfiguration;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Testcontainers
 @ActiveProfiles("test")
+@ContextConfiguration(initializers = TestContainersConfig.Initializer.class)
 @DisplayName("ChatMessageController Integration Tests")
 class ChatMessageControllerIntegrationTest {
 

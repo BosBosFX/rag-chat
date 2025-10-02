@@ -2,6 +2,7 @@ package com.ragchat.repository;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.ragchat.config.TestContainersConfig;
 import com.ragchat.entity.ChatSession;
 import java.time.LocalDateTime;
 import java.util.Optional;
@@ -11,20 +12,25 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.ContextConfiguration;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 @DataJpaTest
 @Testcontainers
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@ContextConfiguration(initializers = TestContainersConfig.Initializer.class)
+@Import(TestContainersConfig.class)
 @DisplayName("ChatSessionRepository Integration Tests")
 class ChatSessionRepositoryTest {
 
-  @Autowired private ChatSessionRepository sessionRepository;
+  @Autowired
+  private ChatSessionRepository sessionRepository;
 
   private String userId;
   private ChatSession session1;
@@ -34,12 +40,10 @@ class ChatSessionRepositoryTest {
   void setUp() {
     userId = "user123";
 
-    session1 =
-        ChatSession.builder().userId(userId).sessionName("First Session").isFavorite(false).build();
+    session1 = ChatSession.builder().userId(userId).sessionName("First Session").isFavorite(false).build();
     session1 = sessionRepository.save(session1);
 
-    session2 =
-        ChatSession.builder().userId(userId).sessionName("Second Session").isFavorite(true).build();
+    session2 = ChatSession.builder().userId(userId).sessionName("Second Session").isFavorite(true).build();
     session2 = sessionRepository.save(session2);
   }
 
@@ -61,8 +65,7 @@ class ChatSessionRepositoryTest {
   @DisplayName("findByIdAndUserIdAndDeletedAtIsNull_withExistingSession_returnsSession")
   void findByIdAndUserIdAndDeletedAtIsNull_withExistingSession_returnsSession() {
     // Act
-    Optional<ChatSession> result =
-        sessionRepository.findByIdAndUserIdAndDeletedAtIsNull(session1.getId(), userId);
+    Optional<ChatSession> result = sessionRepository.findByIdAndUserIdAndDeletedAtIsNull(session1.getId(), userId);
 
     // Assert
     assertThat(result).isPresent();
@@ -77,8 +80,7 @@ class ChatSessionRepositoryTest {
     sessionRepository.save(session1);
 
     // Act
-    Optional<ChatSession> result =
-        sessionRepository.findByIdAndUserIdAndDeletedAtIsNull(session1.getId(), userId);
+    Optional<ChatSession> result = sessionRepository.findByIdAndUserIdAndDeletedAtIsNull(session1.getId(), userId);
 
     // Assert
     assertThat(result).isEmpty();
@@ -91,8 +93,7 @@ class ChatSessionRepositoryTest {
     Pageable pageable = PageRequest.of(0, 10);
 
     // Act
-    Page<ChatSession> result =
-        sessionRepository.findByUserIdWithFilters(userId, null, "First", pageable);
+    Page<ChatSession> result = sessionRepository.findByUserIdWithFilters(userId, null, "First", pageable);
 
     // Assert
     assertThat(result.getContent()).hasSize(1);
@@ -106,8 +107,7 @@ class ChatSessionRepositoryTest {
     Pageable pageable = PageRequest.of(0, 10);
 
     // Act
-    Page<ChatSession> result =
-        sessionRepository.findByUserIdWithFilters(userId, true, null, pageable);
+    Page<ChatSession> result = sessionRepository.findByUserIdWithFilters(userId, true, null, pageable);
 
     // Assert
     assertThat(result.getContent()).hasSize(1);
@@ -118,14 +118,12 @@ class ChatSessionRepositoryTest {
   @DisplayName("softDeleteSession_withExistingSession_updatesDeletedAt")
   void softDeleteSession_withExistingSession_updatesDeletedAt() {
     // Act
-    int updated =
-        sessionRepository.softDeleteSession(session1.getId(), userId, LocalDateTime.now());
+    int updated = sessionRepository.softDeleteSession(session1.getId(), userId, LocalDateTime.now());
 
     // Assert
     assertThat(updated).isEqualTo(1);
 
-    Optional<ChatSession> result =
-        sessionRepository.findByIdAndUserIdAndDeletedAtIsNull(session1.getId(), userId);
+    Optional<ChatSession> result = sessionRepository.findByIdAndUserIdAndDeletedAtIsNull(session1.getId(), userId);
     assertThat(result).isEmpty();
   }
 
@@ -133,8 +131,7 @@ class ChatSessionRepositoryTest {
   @DisplayName("existsByIdAndUserIdAndDeletedAtIsNull_withExistingSession_returnsTrue")
   void existsByIdAndUserIdAndDeletedAtIsNull_withExistingSession_returnsTrue() {
     // Act
-    boolean exists =
-        sessionRepository.existsByIdAndUserIdAndDeletedAtIsNull(session1.getId(), userId);
+    boolean exists = sessionRepository.existsByIdAndUserIdAndDeletedAtIsNull(session1.getId(), userId);
 
     // Assert
     assertThat(exists).isTrue();
@@ -144,8 +141,7 @@ class ChatSessionRepositoryTest {
   @DisplayName("existsByIdAndUserIdAndDeletedAtIsNull_withDifferentUser_returnsFalse")
   void existsByIdAndUserIdAndDeletedAtIsNull_withDifferentUser_returnsFalse() {
     // Act
-    boolean exists =
-        sessionRepository.existsByIdAndUserIdAndDeletedAtIsNull(session1.getId(), "differentUser");
+    boolean exists = sessionRepository.existsByIdAndUserIdAndDeletedAtIsNull(session1.getId(), "differentUser");
 
     // Assert
     assertThat(exists).isFalse();

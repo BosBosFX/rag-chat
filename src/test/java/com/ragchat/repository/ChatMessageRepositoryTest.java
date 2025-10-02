@@ -2,6 +2,7 @@ package com.ragchat.repository;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.ragchat.config.TestContainersConfig;
 import com.ragchat.entity.ChatMessage;
 import com.ragchat.entity.ChatSession;
 import com.ragchat.entity.MessageSender;
@@ -13,22 +14,28 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.ContextConfiguration;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 @DataJpaTest
 @Testcontainers
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@ContextConfiguration(initializers = TestContainersConfig.Initializer.class)
+@Import(TestContainersConfig.class)
 @DisplayName("ChatMessageRepository Integration Tests")
 class ChatMessageRepositoryTest {
 
-  @Autowired private ChatMessageRepository messageRepository;
+  @Autowired
+  private ChatMessageRepository messageRepository;
 
-  @Autowired private ChatSessionRepository sessionRepository;
+  @Autowired
+  private ChatSessionRepository sessionRepository;
 
   private ChatSession session;
   private ChatMessage message1;
@@ -37,25 +44,23 @@ class ChatMessageRepositoryTest {
   @BeforeEach
   void setUp() {
     // Create session
-    session =
-        ChatSession.builder()
-            .userId("user123")
-            .sessionName("Test Session")
-            .isFavorite(false)
-            .build();
+    session = ChatSession.builder()
+        .userId("user123")
+        .sessionName("Test Session")
+        .isFavorite(false)
+        .build();
     session = sessionRepository.save(session);
 
     // Create messages
     Map<String, Object> context = new HashMap<>();
     context.put("source", "test");
 
-    message1 =
-        ChatMessage.builder()
-            .session(session)
-            .sender(MessageSender.USER)
-            .content("Hello!")
-            .retrievedContext(context)
-            .build();
+    message1 = ChatMessage.builder()
+        .session(session)
+        .sender(MessageSender.USER)
+        .content("Hello!")
+        .retrievedContext(context)
+        .build();
     message1 = messageRepository.save(message1);
 
     // Small delay to ensure different timestamps
@@ -65,12 +70,11 @@ class ChatMessageRepositoryTest {
       Thread.currentThread().interrupt();
     }
 
-    message2 =
-        ChatMessage.builder()
-            .session(session)
-            .sender(MessageSender.ASSISTANT)
-            .content("Hi there!")
-            .build();
+    message2 = ChatMessage.builder()
+        .session(session)
+        .sender(MessageSender.ASSISTANT)
+        .content("Hi there!")
+        .build();
     message2 = messageRepository.save(message2);
   }
 
@@ -81,8 +85,7 @@ class ChatMessageRepositoryTest {
     Pageable pageable = PageRequest.of(0, 10);
 
     // Act
-    Page<ChatMessage> result =
-        messageRepository.findBySessionIdOrderByCreatedAtAsc(session.getId(), pageable);
+    Page<ChatMessage> result = messageRepository.findBySessionIdOrderByCreatedAtAsc(session.getId(), pageable);
 
     // Assert
     assertThat(result.getContent()).hasSize(2);
@@ -97,8 +100,7 @@ class ChatMessageRepositoryTest {
     Pageable pageable = PageRequest.of(0, 10);
 
     // Act
-    Page<ChatMessage> result =
-        messageRepository.findBySessionIdOrderByCreatedAtDesc(session.getId(), pageable);
+    Page<ChatMessage> result = messageRepository.findBySessionIdOrderByCreatedAtDesc(session.getId(), pageable);
 
     // Assert
     assertThat(result.getContent()).hasSize(2);
@@ -123,8 +125,8 @@ class ChatMessageRepositoryTest {
     Pageable pageable = PageRequest.of(0, 10);
 
     // Act
-    Page<ChatMessage> result =
-        messageRepository.findBySessionIdAndUserId(session.getId(), session.getUserId(), pageable);
+    Page<ChatMessage> result = messageRepository.findBySessionIdAndUserId(session.getId(), session.getUserId(),
+        pageable);
 
     // Assert
     assertThat(result.getContent()).hasSize(2);
@@ -137,8 +139,7 @@ class ChatMessageRepositoryTest {
     Pageable pageable = PageRequest.of(0, 10);
 
     // Act
-    Page<ChatMessage> result =
-        messageRepository.findBySessionIdAndUserId(session.getId(), "differentUser", pageable);
+    Page<ChatMessage> result = messageRepository.findBySessionIdAndUserId(session.getId(), "differentUser", pageable);
 
     // Assert
     assertThat(result.getContent()).isEmpty();
@@ -167,13 +168,12 @@ class ChatMessageRepositoryTest {
     context.put("source", "api");
     context.put("data", Map.of("key", "value", "number", 123));
 
-    ChatMessage message =
-        ChatMessage.builder()
-            .session(session)
-            .sender(MessageSender.USER)
-            .content("Test with complex context")
-            .retrievedContext(context)
-            .build();
+    ChatMessage message = ChatMessage.builder()
+        .session(session)
+        .sender(MessageSender.USER)
+        .content("Test with complex context")
+        .retrievedContext(context)
+        .build();
 
     // Act
     ChatMessage saved = messageRepository.save(message);
