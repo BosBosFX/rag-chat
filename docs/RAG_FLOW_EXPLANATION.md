@@ -561,9 +561,9 @@ async function loadChatHistory(sessionId) {
 
 ## 📚 Related Documentation
 
-- **[API Examples](docs/API_EXAMPLES.md)** - Complete cURL examples
-- **[Docker Guide](docs/DOCKER.md)** - Setup instructions
-- **[FRD](docs/FRD.MD)** - Full requirements
+- **[API Examples](API_EXAMPLES.md)** - Complete cURL examples
+- **[Docker Guide](DOCKER.md)** - Setup instructions
+- **[FRD](FRD.MD)** - Full requirements
 
 ---
 
