@@ -110,3 +110,33 @@ logging:
     name: logs/rag-chat-service.log
     max-size: 10MB
     max-history: 30
+
+# ============================================
+# RAG AI Integration Configuration
+# ============================================
+
+# Hugging Face API Configuration
+huggingface:
+  api-key: ${HF_API_KEY}
+  inference-endpoint: ${HF_INFERENCE_ENDPOINT:https://api-inference.huggingface.co/models}
+  embedding-model: ${HF_EMBEDDING_MODEL:sentence-transformers/all-MiniLM-L6-v2}
+  llm-model: ${HF_LLM_MODEL:mistralai/Mistral-7B-Instruct-v0.1}
+  embedding-dimension: ${HF_EMBEDDING_DIMENSION:384}
+  max-tokens: ${HF_MAX_TOKENS:512}
+  temperature: ${HF_TEMPERATURE:0.7}
+  timeout-seconds: ${HF_TIMEOUT_SECONDS:30}
+
+# RAG System Configuration
+rag:
+  chunking:
+    chunk-size: ${RAG_CHUNK_SIZE:500}
+    chunk-overlap: ${RAG_CHUNK_OVERLAP:50}
+    min-chunk-size: ${RAG_MIN_CHUNK_SIZE:100}
+  retrieval:
+    top-k-results: ${RAG_TOP_K_RESULTS:3}
+    similarity-threshold: ${RAG_SIMILARITY_THRESHOLD:0.7}
+    max-context-length: ${RAG_MAX_CONTEXT_LENGTH:2000}
+  generation:
+    max-tokens: ${RAG_MAX_TOKENS:500}
+    temperature: ${RAG_TEMPERATURE:0.7}
+    include-sources: ${RAG_INCLUDE_SOURCES:true}
