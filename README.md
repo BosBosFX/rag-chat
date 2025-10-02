@@ -12,6 +12,7 @@ Production-ready backend microservice to store and manage chat histories generat
 ## 📋 Table of Contents
 
 - [Features](#features)
+- [How It Works](#how-it-works)
 - [Tech Stack](#tech-stack)
 - [Prerequisites](#prerequisites)
 - [Quick Start](#quick-start)
@@ -48,6 +49,42 @@ Production-ready backend microservice to store and manage chat histories generat
 - ✅ **Health Checks** - Spring Actuator endpoints for monitoring
 - ✅ **API Documentation** - Interactive Swagger UI
 - ✅ **Comprehensive Testing** - 66 tests with unit & integration coverage
+
+## 🔄 How It Works
+
+This microservice is the **storage layer** for RAG-based chat applications. Here's the simplified flow:
+
+```
+1. User Opens Chat
+   └─> Frontend creates session via API
+
+2. User Types Message: "What is the weather?"
+   └─> Frontend stores USER message
+   └─> Frontend calls RAG Engine (OpenAI/LangChain/etc.)
+       └─> RAG searches documents, generates AI response
+   └─> Frontend stores ASSISTANT response + retrieved context
+
+3. User Returns Later
+   └─> Frontend loads full chat history from API
+```
+
+### What This Service Does:
+
+- ✅ **Stores** chat sessions and messages
+- ✅ **Stores** RAG metadata (what documents were retrieved)
+- ✅ **Provides** APIs to retrieve chat history
+- ✅ **Manages** sessions (rename, favorite, delete)
+
+### What This Service Does NOT Do:
+
+- ❌ Generate AI responses
+- ❌ Perform RAG (document retrieval)
+- ❌ Search vector databases
+- ❌ Talk to OpenAI/ChatGPT
+
+**Think of it as:** A specialized database API for storing chat conversations with RAG context.
+
+**📖 For complete flow explanation with examples, see [RAG Flow Guide](docs/RAG_FLOW_EXPLANATION.md)**
 
 ## 🛠️ Tech Stack
 
@@ -569,6 +606,7 @@ This project is licensed under the MIT License.
 
 For comprehensive documentation, see:
 
+- **[🔄 RAG Flow Guide](docs/RAG_FLOW_EXPLANATION.md)** - Complete explanation of how RAG chat works with this service
 - **[📖 API Examples](docs/API_EXAMPLES.md)** - Complete cURL examples and request/response samples
 - **[🐳 Docker Guide](docs/DOCKER.md)** - Docker setup, commands, and troubleshooting
 - **[✨ Code Quality](docs/CODE_QUALITY.md)** - Spotless & Checkstyle setup and usage guide
