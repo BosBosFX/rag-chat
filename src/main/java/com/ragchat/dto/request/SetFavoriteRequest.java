@@ -6,7 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-/** Request DTO for setting favorite status of a session */
+/** Request DTO for setting favorite status of a session. */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

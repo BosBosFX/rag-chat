@@ -11,7 +11,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-/** Security configuration for API key authentication */
+/** Security configuration for API key authentication. */
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor

@@ -12,7 +12,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-/** Filter to log incoming requests and add correlation ID to MDC */
+/** Filter to log incoming requests and add correlation ID to MDC. */
 @Component
 @Slf4j
 @Order(1) // Execute first to set up MDC

@@ -8,7 +8,7 @@ import java.util.UUID;
 import lombok.*;
 import org.hibernate.annotations.GenericGenerator;
 
-/** Entity representing a chat session for RAG-based chatbot */
+/** Entity representing a chat session for RAG-based chatbot. */
 @Entity
 @Table(
     name = "chat_sessions",
@@ -57,7 +57,7 @@ public class ChatSession {
   @Builder.Default
   private List<ChatMessage> messages = new ArrayList<>();
 
-  /** Set timestamps before persisting */
+  /** Set timestamps before persisting. */
   @PrePersist
   protected void onCreate() {
     createdAt = LocalDateTime.now();
@@ -67,30 +67,30 @@ public class ChatSession {
     }
   }
 
-  /** Update timestamp before updating */
+  /** Update timestamp before updating. */
   @PreUpdate
   protected void onUpdate() {
     updatedAt = LocalDateTime.now();
   }
 
-  /** Helper method to add a message to the session */
+  /** Helper method to add a message to the session. */
   public void addMessage(ChatMessage message) {
     messages.add(message);
     message.setSession(this);
   }
 
-  /** Helper method to remove a message from the session */
+  /** Helper method to remove a message from the session. */
   public void removeMessage(ChatMessage message) {
     messages.remove(message);
     message.setSession(null);
   }
 
-  /** Check if session is deleted (soft delete) */
+  /** Check if session is deleted (soft delete). */
   public boolean isDeleted() {
     return deletedAt != null;
   }
 
-  /** Soft delete the session */
+  /** Soft delete the session. */
   public void softDelete() {
     this.deletedAt = LocalDateTime.now();
   }

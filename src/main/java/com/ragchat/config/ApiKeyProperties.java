@@ -6,7 +6,7 @@ import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
 
-/** Configuration properties for API keys */
+/** Configuration properties for API keys. */
 @Configuration
 @ConfigurationProperties(prefix = "api")
 @Data
@@ -14,7 +14,7 @@ public class ApiKeyProperties {
 
   private List<ApiKeyConfig> keys = new ArrayList<>();
 
-  /** Individual API key configuration */
+  /** Individual API key configuration. */
   @Data
   public static class ApiKeyConfig {
     private String key;
@@ -22,17 +22,17 @@ public class ApiKeyProperties {
     private Integer rateLimit;
   }
 
-  /** Validate if an API key exists */
+  /** Validate if an API key exists. */
   public boolean isValidApiKey(String apiKey) {
     return keys.stream().anyMatch(config -> config.getKey().equals(apiKey));
   }
 
-  /** Get API key configuration by key */
+  /** Get API key configuration by key. */
   public ApiKeyConfig getApiKeyConfig(String apiKey) {
     return keys.stream().filter(config -> config.getKey().equals(apiKey)).findFirst().orElse(null);
   }
 
-  /** Get rate limit for an API key (requests per minute) */
+  /** Get rate limit for an API key (requests per minute). */
   public Integer getRateLimitForKey(String apiKey) {
     ApiKeyConfig config = getApiKeyConfig(apiKey);
     return config != null ? config.getRateLimit() : 100; // default 100

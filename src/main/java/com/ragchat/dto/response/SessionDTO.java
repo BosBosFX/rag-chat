@@ -7,7 +7,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-/** Response DTO for chat session */
+/** Response DTO for chat session. */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

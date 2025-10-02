@@ -23,7 +23,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-/** REST controller for chat message management */
+/** REST controller for chat message management. */
 @RestController
 @RequestMapping("/api/v1/sessions/{sessionId}/messages")
 @RequiredArgsConstructor

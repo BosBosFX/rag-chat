@@ -1,6 +1,6 @@
 package com.ragchat.exception;
 
-/** Exception thrown when retrieved context size exceeds the maximum allowed size */
+/** Exception thrown when retrieved context size exceeds the maximum allowed size. */
 public class ContextSizeExceededException extends RuntimeException {
 
   private final long actualSize;

@@ -9,7 +9,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Configuration;
 
-/** Configuration for rate limiting using Bucket4j */
+/** Configuration for rate limiting using Bucket4j. */
 @Configuration
 @RequiredArgsConstructor
 public class RateLimitConfig {
@@ -19,12 +19,12 @@ public class RateLimitConfig {
   // In-memory bucket storage per API key
   private final Map<String, Bucket> bucketCache = new ConcurrentHashMap<>();
 
-  /** Get or create a bucket for an API key */
+  /** Get or create a bucket for an API key. */
   public Bucket resolveBucket(String apiKey) {
     return bucketCache.computeIfAbsent(apiKey, this::createBucket);
   }
 
-  /** Create a new bucket with rate limit based on API key configuration */
+  /** Create a new bucket with rate limit based on API key configuration. */
   private Bucket createBucket(String apiKey) {
     Integer rateLimit = apiKeyProperties.getRateLimitForKey(apiKey);
 
@@ -35,13 +35,13 @@ public class RateLimitConfig {
     return Bucket.builder().addLimit(bandwidth).build();
   }
 
-  /** Check if request is allowed (consumes 1 token) */
+  /** Check if request is allowed (consumes 1 token). */
   public boolean tryConsume(String apiKey) {
     Bucket bucket = resolveBucket(apiKey);
     return bucket.tryConsume(1);
   }
 
-  /** Get available tokens for an API key */
+  /** Get available tokens for an API key. */
   public long getAvailableTokens(String apiKey) {
     Bucket bucket = resolveBucket(apiKey);
     return bucket.getAvailableTokens();

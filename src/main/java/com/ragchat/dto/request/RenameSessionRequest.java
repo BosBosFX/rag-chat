@@ -7,7 +7,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-/** Request DTO for renaming a chat session */
+/** Request DTO for renaming a chat session. */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

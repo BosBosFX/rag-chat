@@ -14,7 +14,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-/** Global exception handler for all REST controllers */
+/** Global exception handler for all REST controllers. */
 @RestControllerAdvice
 @Slf4j
 public class GlobalExceptionHandler {
@@ -144,7 +144,7 @@ public class GlobalExceptionHandler {
     return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorResponse);
   }
 
-  /** Get trace ID from MDC or generate new one */
+  /** Get trace ID from MDC or generate new one. */
   private String getTraceId() {
     String traceId = MDC.get("traceId");
     return traceId != null ? traceId : CorrelationIdGenerator.generate();

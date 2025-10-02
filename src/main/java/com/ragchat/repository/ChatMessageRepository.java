@@ -9,20 +9,20 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-/** Repository interface for ChatMessage entity */
+/** Repository interface for ChatMessage entity. */
 @Repository
 public interface ChatMessageRepository extends JpaRepository<ChatMessage, UUID> {
 
-  /** Find messages by session id, ordered by creation time ascending (oldest first) */
+  /** Find messages by session id, ordered by creation time ascending (oldest first). */
   Page<ChatMessage> findBySessionIdOrderByCreatedAtAsc(UUID sessionId, Pageable pageable);
 
-  /** Find messages by session id, ordered by creation time descending (newest first) */
+  /** Find messages by session id, ordered by creation time descending (newest first). */
   Page<ChatMessage> findBySessionIdOrderByCreatedAtDesc(UUID sessionId, Pageable pageable);
 
-  /** Count messages in a session */
+  /** Count messages in a session. */
   Long countBySessionId(UUID sessionId);
 
-  /** Find messages by session id with custom query to ensure session is active */
+  /** Find messages by session id with custom query to ensure session is active. */
   @Query(
       "SELECT m FROM ChatMessage m "
           + "JOIN m.session s "
@@ -31,6 +31,6 @@ public interface ChatMessageRepository extends JpaRepository<ChatMessage, UUID> 
   Page<ChatMessage> findBySessionIdAndUserId(
       @Param("sessionId") UUID sessionId, @Param("userId") String userId, Pageable pageable);
 
-  /** Delete all messages for a session (used for hard delete) */
+  /** Delete all messages for a session (used for hard delete). */
   void deleteBySessionId(UUID sessionId);
 }

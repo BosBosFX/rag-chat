@@ -6,12 +6,12 @@ import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
-/** Service interface for chat message operations */
+/** Service interface for chat message operations. */
 public interface ChatMessageService {
 
-  /** Create a new message in a session */
+  /** Create a new message in a session. */
   MessageDTO createMessage(UUID sessionId, String userId, CreateMessageRequest request);
 
-  /** Get message history for a session */
+  /** Get message history for a session. */
   Page<MessageDTO> getMessageHistory(UUID sessionId, String userId, Pageable pageable);
 }

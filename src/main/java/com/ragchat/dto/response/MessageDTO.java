@@ -9,7 +9,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-/** Response DTO for chat message */
+/** Response DTO for chat message. */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

@@ -8,7 +8,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-/** Standard error response DTO */
+/** Standard error response DTO. */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

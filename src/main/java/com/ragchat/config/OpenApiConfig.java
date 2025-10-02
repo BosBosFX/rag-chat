@@ -12,7 +12,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** OpenAPI (Swagger) configuration */
+/** OpenAPI (Swagger) configuration. */
 @Configuration
 public class OpenApiConfig {
 

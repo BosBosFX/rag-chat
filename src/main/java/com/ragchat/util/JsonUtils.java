@@ -7,7 +7,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 
-/** Utility class for JSON operations */
+/** Utility class for JSON operations. */
 @Slf4j
 public class JsonUtils {
 
@@ -18,7 +18,7 @@ public class JsonUtils {
     // Private constructor to prevent instantiation
   }
 
-  /** Calculate the size of JSON object in bytes */
+  /** Calculate the size of JSON object in bytes. */
   public static long calculateJsonSize(Map<String, Object> jsonObject) {
     if (jsonObject == null || jsonObject.isEmpty()) {
       return 0;
@@ -32,7 +32,7 @@ public class JsonUtils {
     }
   }
 
-  /** Validate JSON format */
+  /** Validate JSON format. */
   public static boolean isValidJson(Map<String, Object> jsonObject) {
     if (jsonObject == null) {
       return true; // null is valid (optional field)
@@ -45,18 +45,18 @@ public class JsonUtils {
     }
   }
 
-  /** Check if JSON size exceeds maximum allowed size */
+  /** Check if JSON size exceeds maximum allowed size. */
   public static boolean exceedsMaxSize(Map<String, Object> jsonObject) {
     long size = calculateJsonSize(jsonObject);
     return size > MAX_CONTEXT_SIZE;
   }
 
-  /** Get maximum allowed context size */
+  /** Get maximum allowed context size. */
   public static long getMaxContextSize() {
     return MAX_CONTEXT_SIZE;
   }
 
-  /** Serialize object to JSON string */
+  /** Serialize object to JSON string. */
   public static String toJsonString(Object object) {
     try {
       return objectMapper.writeValueAsString(object);
@@ -65,7 +65,7 @@ public class JsonUtils {
     }
   }
 
-  /** Deserialize JSON string to Map */
+  /** Deserialize JSON string to Map. */
   @SuppressWarnings("unchecked")
   public static Map<String, Object> fromJsonString(String jsonString) {
     try {

@@ -1,6 +1,6 @@
 package com.ragchat.exception;
 
-/** Exception thrown when business validation rules are violated */
+/** Exception thrown when business validation rules are violated. */
 public class ValidationException extends RuntimeException {
 
   private final String field;

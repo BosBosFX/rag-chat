@@ -15,7 +15,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-/** Filter to authenticate requests using API keys */
+/** Filter to authenticate requests using API keys. */
 @Component
 @RequiredArgsConstructor
 @Slf4j

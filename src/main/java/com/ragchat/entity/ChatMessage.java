@@ -9,7 +9,7 @@ import lombok.*;
 import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.Type;
 
-/** Entity representing a chat message within a session */
+/** Entity representing a chat message within a session. */
 @Entity
 @Table(
     name = "chat_messages",
@@ -52,13 +52,13 @@ public class ChatMessage {
   @Column(name = "created_at", nullable = false, updatable = false)
   private LocalDateTime createdAt;
 
-  /** Set timestamp before persisting */
+  /** Set timestamp before persisting. */
   @PrePersist
   protected void onCreate() {
     createdAt = LocalDateTime.now();
   }
 
-  /** Helper method to check if message has context */
+  /** Helper method to check if message has context. */
   public boolean hasContext() {
     return retrievedContext != null && !retrievedContext.isEmpty();
   }

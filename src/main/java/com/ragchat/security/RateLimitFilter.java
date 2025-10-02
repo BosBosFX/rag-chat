@@ -18,7 +18,7 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-/** Filter to enforce rate limiting on API requests */
+/** Filter to enforce rate limiting on API requests. */
 @Component
 @RequiredArgsConstructor
 @Slf4j

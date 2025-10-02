@@ -2,7 +2,7 @@ package com.ragchat.exception;
 
 import java.util.UUID;
 
-/** Exception thrown when a user attempts to access a resource they don't own */
+/** Exception thrown when a user attempts to access a resource they don't own. */
 public class UnauthorizedAccessException extends RuntimeException {
 
   private final String userId;

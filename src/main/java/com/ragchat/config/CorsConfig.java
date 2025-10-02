@@ -9,7 +9,7 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-/** CORS configuration for API endpoints */
+/** CORS configuration for API endpoints. */
 @Configuration
 public class CorsConfig {
 

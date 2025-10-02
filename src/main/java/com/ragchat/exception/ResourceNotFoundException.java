@@ -2,7 +2,7 @@ package com.ragchat.exception;
 
 import java.util.UUID;
 
-/** Exception thrown when a requested resource is not found */
+/** Exception thrown when a requested resource is not found. */
 public class ResourceNotFoundException extends RuntimeException {
 
   private final String resourceType;

@@ -8,28 +8,28 @@ import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
-/** Service interface for chat session operations */
+/** Service interface for chat session operations. */
 public interface ChatSessionService {
 
-  /** Create a new chat session */
+  /** Create a new chat session. */
   SessionDTO createSession(CreateSessionRequest request);
 
-  /** Get all sessions for a user with optional filters */
+  /** Get all sessions for a user with optional filters. */
   Page<SessionDTO> getUserSessions(
       String userId, Boolean isFavorite, String searchTerm, Pageable pageable);
 
-  /** Get a specific session by ID */
+  /** Get a specific session by ID. */
   SessionDTO getSessionById(UUID sessionId, String userId);
 
-  /** Rename a session */
+  /** Rename a session. */
   SessionDTO renameSession(UUID sessionId, String userId, RenameSessionRequest request);
 
-  /** Set favorite status of a session */
+  /** Set favorite status of a session. */
   SessionDTO setFavorite(UUID sessionId, String userId, SetFavoriteRequest request);
 
-  /** Soft delete a session */
+  /** Soft delete a session. */
   void softDeleteSession(UUID sessionId, String userId);
 
-  /** Hard delete a session (permanent) */
+  /** Hard delete a session (permanent). */
   void hardDeleteSession(UUID sessionId, String userId);
 }
