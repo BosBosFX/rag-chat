@@ -1,28 +1,329 @@
 // Configuration
 const API_BASE_URL = 'http://localhost:8080/api/v1';
 const API_KEY = 'dev-frontend-key-12345';
-const USER_ID = 'demo-user';
+let USER_ID = 'demo-user';
 
 // State
 let currentSessionId = null;
+let currentSessionName = null;
+let currentIsFavorite = false;
 let messageCount = 0;
 let queryCount = 0;
 let totalResponseTime = 0;
-let totalSimilarity = 0;
-let similarityCount = 0;
+let sessions = [];
 
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {
+    const savedUserId = localStorage.getItem('userId');
+    if (savedUserId) {
+        USER_ID = savedUserId;
+        document.getElementById('userIdInput').value = USER_ID;
+    }
     loadStats();
-    updateUserId();
+    loadSessions();
 });
 
-// Update UI with current user ID
-function updateUserId() {
-    document.getElementById('currentUserId').textContent = USER_ID;
+// Switch User
+function switchUser() {
+    const newUserId = document.getElementById('userIdInput').value.trim();
+    if (!newUserId) {
+        showToast('Error', 'User ID cannot be empty', '❌');
+        document.getElementById('userIdInput').value = USER_ID;
+        return;
+    }
+    
+    USER_ID = newUserId;
+    localStorage.setItem('userId', USER_ID);
+    
+    // Reset state
+    currentSessionId = null;
+    currentSessionName = null;
+    currentIsFavorite = false;
+    messageCount = 0;
+    queryCount = 0;
+    
+    // Reload UI
+    showToast('User Switched', `Now using: ${USER_ID}`, '👤');
+    loadSessions();
+    loadStats();
+    clearChatWindow();
 }
 
-// Load system stats
+// Load Sessions
+async function loadSessions() {
+    try {
+        const response = await fetch(
+            `${API_BASE_URL}/sessions?userId=${USER_ID}&page=0&size=100`, 
+            { headers: { 'X-API-KEY': API_KEY } }
+        );
+        
+        if (!response.ok) throw new Error('Failed to load sessions');
+        
+        const data = await response.json();
+        sessions = data.content || [];
+        
+        renderSessions();
+        updateSessionCount();
+        
+    } catch (error) {
+        console.error('Load sessions error:', error);
+    }
+}
+
+// Render Sessions List
+function renderSessions() {
+    const container = document.getElementById('sessionsList');
+    
+    if (sessions.length === 0) {
+        container.innerHTML = `
+            <div class="p-8 text-center text-gray-400">
+                <div class="text-4xl mb-2">💬</div>
+                <p class="text-sm">No sessions yet</p>
+                <p class="text-xs mt-1">Start a new chat!</p>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = sessions.map(session => `
+        <div 
+            class="session-item px-4 py-3 border-b border-gray-100 cursor-pointer ${currentSessionId === session.id ? 'active' : ''}"
+            onclick='loadSession("${session.id}")'
+        >
+            <div class="flex items-start justify-between gap-2">
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-1">
+                        ${session.isFavorite ? '<span class="text-yellow-500">⭐</span>' : ''}
+                        <div class="font-medium text-gray-900 text-sm truncate">${escapeHtml(session.sessionName || 'Untitled Session')}</div>
+                    </div>
+                    <div class="text-xs text-gray-500 mt-1">${session.messageCount || 0} messages</div>
+                    <div class="text-xs text-gray-400">${formatDate(session.createdAt)}</div>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+// Load Session and Messages
+async function loadSession(sessionId) {
+    try {
+        // Load session details
+        const sessionResponse = await fetch(
+            `${API_BASE_URL}/sessions/${sessionId}?userId=${USER_ID}`, 
+            { headers: { 'X-API-KEY': API_KEY } }
+        );
+        
+        if (!sessionResponse.ok) throw new Error('Session not found');
+        
+        const session = await sessionResponse.json();
+        currentSessionId = session.id;
+        currentSessionName = session.sessionName;
+        currentIsFavorite = session.isFavorite;
+        
+        // Update UI
+        document.getElementById('sessionName').textContent = session.sessionName || 'Untitled Session';
+        document.getElementById('sessionId').textContent = session.id.substring(0, 13) + '...';
+        document.getElementById('favoriteBtn').textContent = session.isFavorite ? '⭐' : '☆';
+        
+        // Load messages
+        const messagesResponse = await fetch(
+            `${API_BASE_URL}/sessions/${sessionId}/messages?userId=${USER_ID}&page=0&size=100&sort=createdAt,asc`, 
+            { headers: { 'X-API-KEY': API_KEY } }
+        );
+        
+        if (!messagesResponse.ok) throw new Error('Failed to load messages');
+        
+        const messagesData = await messagesResponse.json();
+        const messages = messagesData.content || [];
+        
+        // Clear and render messages
+        const chatContainer = document.getElementById('chatMessages');
+        chatContainer.innerHTML = '';
+        
+        if (messages.length === 0) {
+            chatContainer.innerHTML = `
+                <div class="text-center py-12">
+                    <div class="text-4xl mb-2">💬</div>
+                    <p class="text-gray-500">Session loaded! Start chatting...</p>
+                </div>
+            `;
+        } else {
+            messages.forEach(msg => {
+                const sources = msg.retrievedContext && msg.retrievedContext.sources 
+                    ? msg.retrievedContext.sources 
+                    : [];
+                    
+                const metadata = msg.retrievedContext ? {
+                    chunksRetrieved: msg.retrievedContext.chunks_retrieved,
+                    averageScore: msg.retrievedContext.average_score
+                } : null;
+                
+                addMessageToUI(msg.sender, msg.content, sources, metadata, false, false);
+            });
+        }
+        
+        messageCount = messages.length;
+        updateMessageCount();
+        renderSessions(); // Re-render to highlight active session
+        
+    } catch (error) {
+        console.error('Load session error:', error);
+        showToast('Error', error.message, '❌');
+    }
+}
+
+// Create New Session
+function createNewSession() {
+    currentSessionId = null;
+    currentSessionName = null;
+    currentIsFavorite = false;
+    messageCount = 0;
+    
+    document.getElementById('sessionName').textContent = 'New Chat Session';
+    document.getElementById('sessionId').textContent = 'No active session';
+    document.getElementById('favoriteBtn').textContent = '☆';
+    
+    clearChatWindow();
+    updateMessageCount();
+    renderSessions();
+    document.getElementById('messageInput').focus();
+}
+
+// Clear Chat Window
+function clearChatWindow() {
+    document.getElementById('chatMessages').innerHTML = `
+        <div class="text-center py-12">
+            <div class="text-6xl mb-4">🤖</div>
+            <h3 class="text-xl font-semibold text-gray-700 mb-2">New Chat Started!</h3>
+            <p class="text-gray-500">Ask your first question to begin.</p>
+        </div>
+    `;
+}
+
+// Toggle Favorite
+async function toggleFavorite() {
+    if (!currentSessionId) {
+        showToast('Error', 'No active session', '❌');
+        return;
+    }
+    
+    try {
+        const newFavorite = !currentIsFavorite;
+        
+        const response = await fetch(
+            `${API_BASE_URL}/sessions/${currentSessionId}/favorite?userId=${USER_ID}`,
+            {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-API-KEY': API_KEY
+                },
+                body: JSON.stringify({ isFavorite: newFavorite })
+            }
+        );
+        
+        if (!response.ok) throw new Error('Failed to toggle favorite');
+        
+        currentIsFavorite = newFavorite;
+        document.getElementById('favoriteBtn').textContent = newFavorite ? '⭐' : '☆';
+        
+        showToast('Success', newFavorite ? 'Added to favorites' : 'Removed from favorites', newFavorite ? '⭐' : '☆');
+        loadSessions();
+        
+    } catch (error) {
+        console.error('Toggle favorite error:', error);
+        showToast('Error', error.message, '❌');
+    }
+}
+
+// Rename Session
+function renameCurrentSession() {
+    if (!currentSessionId) {
+        showToast('Error', 'No active session to rename', '❌');
+        return;
+    }
+    
+    document.getElementById('newSessionName').value = currentSessionName || '';
+    document.getElementById('renameModal').classList.remove('hidden');
+}
+
+function hideRenameModal() {
+    document.getElementById('renameModal').classList.add('hidden');
+}
+
+async function submitRename(event) {
+    event.preventDefault();
+    
+    const newName = document.getElementById('newSessionName').value.trim();
+    if (!newName) return;
+    
+    try {
+        const response = await fetch(
+            `${API_BASE_URL}/sessions/${currentSessionId}/rename?userId=${USER_ID}`,
+            {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-API-KEY': API_KEY
+                },
+                body: JSON.stringify({ sessionName: newName })
+            }
+        );
+        
+        if (!response.ok) throw new Error('Failed to rename session');
+        
+        currentSessionName = newName;
+        document.getElementById('sessionName').textContent = newName;
+        hideRenameModal();
+        showToast('Success', 'Session renamed', '✏️');
+        loadSessions();
+        
+    } catch (error) {
+        console.error('Rename error:', error);
+        showToast('Error', error.message, '❌');
+    }
+}
+
+// Delete Session
+function deleteCurrentSession() {
+    if (!currentSessionId) {
+        showToast('Error', 'No active session to delete', '❌');
+        return;
+    }
+    
+    document.getElementById('deleteModal').classList.remove('hidden');
+}
+
+function hideDeleteModal() {
+    document.getElementById('deleteModal').classList.add('hidden');
+}
+
+async function confirmDelete() {
+    try {
+        const response = await fetch(
+            `${API_BASE_URL}/sessions/${currentSessionId}?userId=${USER_ID}`,
+            {
+                method: 'DELETE',
+                headers: { 'X-API-KEY': API_KEY }
+            }
+        );
+        
+        if (!response.ok) throw new Error('Failed to delete session');
+        
+        hideDeleteModal();
+        showToast('Success', 'Session deleted', '🗑️');
+        
+        // Reset to new session
+        createNewSession();
+        loadSessions();
+        
+    } catch (error) {
+        console.error('Delete error:', error);
+        showToast('Error', error.message, '❌');
+    }
+}
+
+// Load Stats
 async function loadStats() {
     try {
         const response = await fetch(`${API_BASE_URL}/documents/stats?userId=${USER_ID}`, {
@@ -37,7 +338,11 @@ async function loadStats() {
     }
 }
 
-// Show toast notification
+function updateSessionCount() {
+    document.getElementById('sessionCount').textContent = sessions.length;
+}
+
+// Toast Notification
 function showToast(title, message, icon = '✅') {
     const toast = document.getElementById('toast');
     document.getElementById('toastIcon').textContent = icon;
@@ -50,7 +355,7 @@ function showToast(title, message, icon = '✅') {
     }, 4000);
 }
 
-// Show/Hide Upload Modal
+// Upload Modal
 function showUploadModal() {
     document.getElementById('uploadModal').classList.remove('hidden');
 }
@@ -93,7 +398,8 @@ async function uploadDocument(event) {
         });
 
         if (!response.ok) {
-            throw new Error(`Upload failed: ${response.status}`);
+            const error = await response.json();
+            throw new Error(error.message || 'Upload failed');
         }
 
         const result = await response.json();
@@ -107,24 +413,7 @@ async function uploadDocument(event) {
     }
 }
 
-// New Session
-function newSession() {
-    currentSessionId = null;
-    document.getElementById('sessionName').textContent = 'New Chat Session';
-    document.getElementById('sessionId').textContent = 'No active session';
-    document.getElementById('chatMessages').innerHTML = `
-        <div class="text-center py-12">
-            <div class="text-6xl mb-4">🤖</div>
-            <h3 class="text-xl font-semibold text-gray-700 mb-2">New Chat Started!</h3>
-            <p class="text-gray-500">Ask your first question to begin.</p>
-        </div>
-    `;
-    messageCount = 0;
-    updateMessageCount();
-    document.getElementById('messageInput').focus();
-}
-
-// Handle Enter key in input
+// Handle Enter Key
 function handleKeyPress(event) {
     if (event.key === 'Enter' && !event.shiftKey) {
         event.preventDefault();
@@ -144,7 +433,7 @@ async function sendMessage() {
     document.getElementById('sendButton').disabled = true;
     
     // Add user message to UI
-    addMessageToUI('USER', message);
+    addMessageToUI('USER', message, [], null, false, true);
     input.value = '';
     
     // Show typing indicator
@@ -153,18 +442,24 @@ async function sendMessage() {
     try {
         const startTime = Date.now();
         
+        const requestBody = {
+            userId: USER_ID,
+            message: message
+        };
+        
+        if (currentSessionId) {
+            requestBody.sessionId = currentSessionId;
+        } else {
+            requestBody.sessionName = 'Chat Session - ' + new Date().toLocaleString();
+        }
+        
         const response = await fetch(`${API_BASE_URL}/chat`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 'X-API-KEY': API_KEY
             },
-            body: JSON.stringify({
-                userId: USER_ID,
-                sessionId: currentSessionId,
-                message: message,
-                sessionName: currentSessionId ? undefined : 'RAG Demo Session'
-            })
+            body: JSON.stringify(requestBody)
         });
 
         removeTypingIndicator();
@@ -177,29 +472,29 @@ async function sendMessage() {
         const result = await response.json();
         const responseTime = Date.now() - startTime;
         
-        // Update session info
+        // Update session info if new session
         if (!currentSessionId && result.sessionId) {
             currentSessionId = result.sessionId;
-            document.getElementById('sessionName').textContent = 'RAG Demo Session';
-            document.getElementById('sessionId').textContent = result.sessionId.substring(0, 8) + '...';
+            currentSessionName = requestBody.sessionName;
+            currentIsFavorite = false;
+            document.getElementById('sessionName').textContent = requestBody.sessionName;
+            document.getElementById('sessionId').textContent = result.sessionId.substring(0, 13) + '...';
+            document.getElementById('favoriteBtn').textContent = '☆';
+            loadSessions(); // Refresh session list
         }
         
         // Add assistant message
-        addMessageToUI('ASSISTANT', result.response, result.sources, result.retrievalMetadata);
+        addMessageToUI('ASSISTANT', result.response, result.sources || [], result.retrievalMetadata, false, true);
         
         // Update stats
         queryCount++;
         totalResponseTime += responseTime;
-        if (result.retrievalMetadata && result.retrievalMetadata.averageScore) {
-            totalSimilarity += result.retrievalMetadata.averageScore;
-            similarityCount++;
-        }
-        updateStats();
+        updateGlobalStats();
         
     } catch (error) {
         removeTypingIndicator();
         console.error('Chat error:', error);
-        addMessageToUI('SYSTEM', `Error: ${error.message}`, [], null, true);
+        addMessageToUI('SYSTEM', `Error: ${error.message}`, [], null, true, true);
         showToast('Error', error.message, '❌');
     } finally {
         // Re-enable input
@@ -209,11 +504,17 @@ async function sendMessage() {
     }
 }
 
-// Add message to UI
-function addMessageToUI(sender, content, sources = [], metadata = null, isError = false) {
+// Add Message to UI
+function addMessageToUI(sender, content, sources = [], metadata = null, isError = false, animate = true) {
     const messagesContainer = document.getElementById('chatMessages');
+    
+    // Clear welcome message if present
+    if (messagesContainer.innerHTML.includes('Welcome to RAG Chat')) {
+        messagesContainer.innerHTML = '';
+    }
+    
     const messageDiv = document.createElement('div');
-    messageDiv.className = 'animate-fade-in';
+    messageDiv.className = animate ? 'animate-fade-in' : '';
     
     if (sender === 'USER') {
         messageDiv.innerHTML = `
@@ -246,13 +547,13 @@ function addMessageToUI(sender, content, sources = [], metadata = null, isError 
                                         ${sources.map(source => `
                                             <div class="source-card bg-gray-50 rounded p-2 text-xs">
                                                 <div class="flex justify-between items-start mb-1">
-                                                    <div class="font-semibold text-gray-900">${escapeHtml(source.title)}</div>
+                                                    <div class="font-semibold text-gray-900">${escapeHtml(source.title || 'Untitled')}</div>
                                                     <div class="flex items-center gap-1">
                                                         <span class="text-yellow-500">${getStars(source.relevanceScore)}</span>
                                                         <span class="text-gray-600">${(source.relevanceScore * 100).toFixed(0)}%</span>
                                                     </div>
                                                 </div>
-                                                <div class="text-gray-600 italic">"${escapeHtml(source.snippet.substring(0, 100))}..."</div>
+                                                <div class="text-gray-600 italic">"${escapeHtml((source.snippet || '').substring(0, 100))}..."</div>
                                             </div>
                                         `).join('')}
                                     </div>
@@ -261,8 +562,7 @@ function addMessageToUI(sender, content, sources = [], metadata = null, isError 
                             
                             ${metadata ? `
                                 <div class="mt-3 pt-3 border-t border-gray-100 text-xs text-gray-500 flex gap-4">
-                                    <span>⏱️ ${metadata.totalTimeMs}ms</span>
-                                    <span>📦 ${metadata.chunksRetrieved} chunks</span>
+                                    ${metadata.chunksRetrieved ? `<span>📦 ${metadata.chunksRetrieved} chunks</span>` : ''}
                                     ${metadata.averageScore ? `<span>📊 ${(metadata.averageScore * 100).toFixed(0)}% avg</span>` : ''}
                                 </div>
                             ` : ''}
@@ -284,11 +584,13 @@ function addMessageToUI(sender, content, sources = [], metadata = null, isError 
     messagesContainer.appendChild(messageDiv);
     messagesContainer.scrollTop = messagesContainer.scrollHeight;
     
-    messageCount++;
-    updateMessageCount();
+    if (!isError) {
+        messageCount++;
+        updateMessageCount();
+    }
 }
 
-// Show typing indicator
+// Typing Indicator
 function showTypingIndicator() {
     const messagesContainer = document.getElementById('chatMessages');
     const typingDiv = document.createElement('div');
@@ -312,23 +614,16 @@ function showTypingIndicator() {
 
 function removeTypingIndicator() {
     const indicator = document.getElementById('typingIndicator');
-    if (indicator) {
-        indicator.remove();
-    }
+    if (indicator) indicator.remove();
 }
 
-// Update stats
-function updateStats() {
+// Update Stats
+function updateGlobalStats() {
     document.getElementById('queryCount').textContent = queryCount;
     
     if (queryCount > 0) {
         const avgTime = (totalResponseTime / queryCount / 1000).toFixed(1);
         document.getElementById('avgResponse').textContent = `${avgTime}s`;
-    }
-    
-    if (similarityCount > 0) {
-        const avgSim = (totalSimilarity / similarityCount * 100).toFixed(0);
-        document.getElementById('avgSimilarity').textContent = `${avgSim}%`;
     }
 }
 
@@ -336,7 +631,7 @@ function updateMessageCount() {
     document.getElementById('messageCount').textContent = `${messageCount} messages`;
 }
 
-// Helper: Convert score to stars
+// Helpers
 function getStars(score) {
     if (score >= 0.9) return '⭐⭐⭐⭐⭐';
     if (score >= 0.8) return '⭐⭐⭐⭐';
@@ -345,11 +640,25 @@ function getStars(score) {
     return '⭐';
 }
 
-// Helper: Escape HTML
 function escapeHtml(text) {
+    if (!text) return '';
     const div = document.createElement('div');
     div.textContent = text;
     return div.innerHTML;
+}
+
+function formatDate(dateString) {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    const now = new Date();
+    const diff = now - date;
+    
+    if (diff < 60000) return 'Just now';
+    if (diff < 3600000) return `${Math.floor(diff / 60000)}m ago`;
+    if (diff < 86400000) return `${Math.floor(diff / 3600000)}h ago`;
+    if (diff < 604800000) return `${Math.floor(diff / 86400000)}d ago`;
+    
+    return date.toLocaleDateString();
 }
 
 // Add fade-in animation
@@ -368,4 +677,4 @@ document.head.appendChild(style);
 console.log('RAG Chat Frontend Initialized! 🚀');
 console.log(`API Base URL: ${API_BASE_URL}`);
 console.log(`User ID: ${USER_ID}`);
-
+console.log('Features: User switching, Session management, Favorites, Rename, Delete, History');
