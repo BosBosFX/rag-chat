@@ -27,17 +27,20 @@
 
 ### 🚧 In Progress:
 
-- [ ] Phase 2: Document Management (NEXT)
+- [x] Phase 2.1: Implement ChunkingService ✅
+- [x] Phase 2.2: Implement EmbeddingService ✅
+- [ ] Phase 2.3: Implement DocumentService (NEXT)
 
 ### 📋 Pending:
 
+- Phase 2.4-2.7: Controller, DTOs, Tests
 - Phase 3: Vector Search
 - Phase 4: RAG Integration
 - Phase 5: Testing & Polish
 - Phase 6: Documentation & Delivery
 
 **Test Stats:** 104 tests, 100% passing (38 new tests added)  
-**Last Updated:** October 3, 2025 - 00:25 UTC
+**Last Updated:** October 3, 2025 - 00:30 UTC
 
 ---
 
@@ -1146,14 +1149,14 @@ public class RagConfig {
 
 #### **Tasks:**
 
-- [ ] 2.1: Implement ChunkingService
-  - [ ] Text chunking algorithm
-  - [ ] Token counting
-  - [ ] Overlap handling
-- [ ] 2.2: Implement EmbeddingService
-  - [ ] Hugging Face embedding integration
-  - [ ] Batch embedding support
-  - [ ] Error handling and retries
+- [x] 2.1: Implement ChunkingService ✅ **COMPLETED**
+  - [x] Text chunking algorithm
+  - [x] Token counting
+  - [x] Overlap handling
+- [x] 2.2: Implement EmbeddingService ✅ **COMPLETED**
+  - [x] Hugging Face embedding integration
+  - [x] Batch embedding support
+  - [x] Error handling and retries
 - [ ] 2.3: Implement DocumentService
   - [ ] Upload document
   - [ ] Chunk document

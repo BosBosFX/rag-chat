@@ -10,37 +10,36 @@ import org.testcontainers.utility.DockerImageName;
 /**
  * Test configuration for Testcontainers.
  *
- * <p>
- * Configures PostgreSQL container with pgvector extension for integration
- * tests.
+ * <p>Configures PostgreSQL container with pgvector extension for integration tests.
  */
 @TestConfiguration(proxyBeanMethods = false)
 public class TestContainersConfig {
 
-    private static final PostgreSQLContainer<?> postgresContainer;
+  private static final PostgreSQLContainer<?> postgresContainer;
 
-    static {
-        postgresContainer = new PostgreSQLContainer<>(
+  static {
+    postgresContainer =
+        new PostgreSQLContainer<>(
                 DockerImageName.parse("pgvector/pgvector:pg15")
-                        .asCompatibleSubstituteFor("postgres"))
-                .withDatabaseName("test")
-                .withUsername("test")
-                .withPassword("test")
-                .withReuse(true);
-        postgresContainer.start();
-    }
+                    .asCompatibleSubstituteFor("postgres"))
+            .withDatabaseName("test")
+            .withUsername("test")
+            .withPassword("test")
+            .withReuse(true);
+    postgresContainer.start();
+  }
 
-    /** Initializer to set datasource properties from the container. */
-    public static class Initializer
-            implements ApplicationContextInitializer<ConfigurableApplicationContext> {
+  /** Initializer to set datasource properties from the container. */
+  public static class Initializer
+      implements ApplicationContextInitializer<ConfigurableApplicationContext> {
 
-        @Override
-        public void initialize(ConfigurableApplicationContext applicationContext) {
-            TestPropertyValues.of(
-                    "spring.datasource.url=" + postgresContainer.getJdbcUrl(),
-                    "spring.datasource.username=" + postgresContainer.getUsername(),
-                    "spring.datasource.password=" + postgresContainer.getPassword())
-                    .applyTo(applicationContext.getEnvironment());
-        }
+    @Override
+    public void initialize(ConfigurableApplicationContext applicationContext) {
+      TestPropertyValues.of(
+              "spring.datasource.url=" + postgresContainer.getJdbcUrl(),
+              "spring.datasource.username=" + postgresContainer.getUsername(),
+              "spring.datasource.password=" + postgresContainer.getPassword())
+          .applyTo(applicationContext.getEnvironment());
     }
+  }
 }

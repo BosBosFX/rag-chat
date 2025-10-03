@@ -31,11 +31,9 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @DisplayName("ChatMessageRepository Integration Tests")
 class ChatMessageRepositoryTest {
 
-  @Autowired
-  private ChatMessageRepository messageRepository;
+  @Autowired private ChatMessageRepository messageRepository;
 
-  @Autowired
-  private ChatSessionRepository sessionRepository;
+  @Autowired private ChatSessionRepository sessionRepository;
 
   private ChatSession session;
   private ChatMessage message1;
@@ -44,23 +42,25 @@ class ChatMessageRepositoryTest {
   @BeforeEach
   void setUp() {
     // Create session
-    session = ChatSession.builder()
-        .userId("user123")
-        .sessionName("Test Session")
-        .isFavorite(false)
-        .build();
+    session =
+        ChatSession.builder()
+            .userId("user123")
+            .sessionName("Test Session")
+            .isFavorite(false)
+            .build();
     session = sessionRepository.save(session);
 
     // Create messages
     Map<String, Object> context = new HashMap<>();
     context.put("source", "test");
 
-    message1 = ChatMessage.builder()
-        .session(session)
-        .sender(MessageSender.USER)
-        .content("Hello!")
-        .retrievedContext(context)
-        .build();
+    message1 =
+        ChatMessage.builder()
+            .session(session)
+            .sender(MessageSender.USER)
+            .content("Hello!")
+            .retrievedContext(context)
+            .build();
     message1 = messageRepository.save(message1);
 
     // Small delay to ensure different timestamps
@@ -70,11 +70,12 @@ class ChatMessageRepositoryTest {
       Thread.currentThread().interrupt();
     }
 
-    message2 = ChatMessage.builder()
-        .session(session)
-        .sender(MessageSender.ASSISTANT)
-        .content("Hi there!")
-        .build();
+    message2 =
+        ChatMessage.builder()
+            .session(session)
+            .sender(MessageSender.ASSISTANT)
+            .content("Hi there!")
+            .build();
     message2 = messageRepository.save(message2);
   }
 
@@ -85,7 +86,8 @@ class ChatMessageRepositoryTest {
     Pageable pageable = PageRequest.of(0, 10);
 
     // Act
-    Page<ChatMessage> result = messageRepository.findBySessionIdOrderByCreatedAtAsc(session.getId(), pageable);
+    Page<ChatMessage> result =
+        messageRepository.findBySessionIdOrderByCreatedAtAsc(session.getId(), pageable);
 
     // Assert
     assertThat(result.getContent()).hasSize(2);
@@ -100,7 +102,8 @@ class ChatMessageRepositoryTest {
     Pageable pageable = PageRequest.of(0, 10);
 
     // Act
-    Page<ChatMessage> result = messageRepository.findBySessionIdOrderByCreatedAtDesc(session.getId(), pageable);
+    Page<ChatMessage> result =
+        messageRepository.findBySessionIdOrderByCreatedAtDesc(session.getId(), pageable);
 
     // Assert
     assertThat(result.getContent()).hasSize(2);
@@ -125,8 +128,8 @@ class ChatMessageRepositoryTest {
     Pageable pageable = PageRequest.of(0, 10);
 
     // Act
-    Page<ChatMessage> result = messageRepository.findBySessionIdAndUserId(session.getId(), session.getUserId(),
-        pageable);
+    Page<ChatMessage> result =
+        messageRepository.findBySessionIdAndUserId(session.getId(), session.getUserId(), pageable);
 
     // Assert
     assertThat(result.getContent()).hasSize(2);
@@ -139,7 +142,8 @@ class ChatMessageRepositoryTest {
     Pageable pageable = PageRequest.of(0, 10);
 
     // Act
-    Page<ChatMessage> result = messageRepository.findBySessionIdAndUserId(session.getId(), "differentUser", pageable);
+    Page<ChatMessage> result =
+        messageRepository.findBySessionIdAndUserId(session.getId(), "differentUser", pageable);
 
     // Assert
     assertThat(result.getContent()).isEmpty();
@@ -168,12 +172,13 @@ class ChatMessageRepositoryTest {
     context.put("source", "api");
     context.put("data", Map.of("key", "value", "number", 123));
 
-    ChatMessage message = ChatMessage.builder()
-        .session(session)
-        .sender(MessageSender.USER)
-        .content("Test with complex context")
-        .retrievedContext(context)
-        .build();
+    ChatMessage message =
+        ChatMessage.builder()
+            .session(session)
+            .sender(MessageSender.USER)
+            .content("Test with complex context")
+            .retrievedContext(context)
+            .build();
 
     // Act
     ChatMessage saved = messageRepository.save(message);
