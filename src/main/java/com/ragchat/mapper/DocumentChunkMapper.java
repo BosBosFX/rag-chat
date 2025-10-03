@@ -10,13 +10,13 @@ import org.mapstruct.MappingConstants;
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface DocumentChunkMapper {
 
-    /**
-     * Convert DocumentChunk entity to DTO.
-     *
-     * @param chunk the entity.
-     * @return the DTO.
-     */
-    @Mapping(target = "documentId", source = "document.id")
-    @Mapping(target = "hasEmbedding", expression = "java(chunk.hasEmbedding())")
-    DocumentChunkDTO toDto(DocumentChunk chunk);
+  /**
+   * Convert DocumentChunk entity to DTO.
+   *
+   * @param chunk the entity.
+   * @return the DTO.
+   */
+  @Mapping(target = "documentId", source = "document.id")
+  @Mapping(target = "hasEmbedding", expression = "java(chunk.hasEmbedding())")
+  DocumentChunkDTO toDto(DocumentChunk chunk);
 }

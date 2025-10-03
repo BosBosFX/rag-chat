@@ -15,31 +15,31 @@ import lombok.NoArgsConstructor;
 @Builder
 public class DocumentDTO {
 
-    private UUID id;
+  private UUID id;
 
-    private String title;
+  private String title;
 
-    private String content;
+  private String content;
 
-    private String source;
+  private String source;
 
-    private String fileName;
+  private String fileName;
 
-    private String fileType;
+  private String fileType;
 
-    private Long fileSize;
+  private Long fileSize;
 
-    private Map<String, Object> metadata;
+  private Map<String, Object> metadata;
 
-    private String userId;
+  private String userId;
 
-    private Boolean isActive;
+  private Boolean isActive;
 
-    private Integer chunkCount;
+  private Integer chunkCount;
 
-    private LocalDateTime createdAt;
+  private LocalDateTime createdAt;
 
-    private LocalDateTime updatedAt;
+  private LocalDateTime updatedAt;
 
-    private String createdBy;
+  private String createdBy;
 }

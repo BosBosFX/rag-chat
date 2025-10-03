@@ -15,19 +15,19 @@ import lombok.NoArgsConstructor;
 @Builder
 public class CreateDocumentRequest {
 
-    @NotBlank(message = "Title is required")
-    @Size(max = 500, message = "Title must not exceed 500 characters")
-    private String title;
+  @NotBlank(message = "Title is required")
+  @Size(max = 500, message = "Title must not exceed 500 characters")
+  private String title;
 
-    @NotBlank(message = "Content is required")
-    @Size(max = 10485760, message = "Content must not exceed 10MB")
-    private String content;
+  @NotBlank(message = "Content is required")
+  @Size(max = 10485760, message = "Content must not exceed 10MB")
+  private String content;
 
-    private String source;
+  private String source;
 
-    private String fileName;
+  private String fileName;
 
-    private String fileType;
+  private String fileType;
 
-    private Map<String, Object> metadata;
+  private Map<String, Object> metadata;
 }

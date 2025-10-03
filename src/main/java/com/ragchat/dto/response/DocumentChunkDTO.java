@@ -15,23 +15,23 @@ import lombok.NoArgsConstructor;
 @Builder
 public class DocumentChunkDTO {
 
-    private UUID id;
+  private UUID id;
 
-    private UUID documentId;
+  private UUID documentId;
 
-    private String chunkText;
+  private String chunkText;
 
-    private Integer chunkIndex;
+  private Integer chunkIndex;
 
-    private Integer startChar;
+  private Integer startChar;
 
-    private Integer endChar;
+  private Integer endChar;
 
-    private Integer tokenCount;
+  private Integer tokenCount;
 
-    private Boolean hasEmbedding;
+  private Boolean hasEmbedding;
 
-    private Map<String, Object> metadata;
+  private Map<String, Object> metadata;
 
-    private LocalDateTime createdAt;
+  private LocalDateTime createdAt;
 }
