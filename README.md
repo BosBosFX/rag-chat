@@ -764,7 +764,7 @@ For comprehensive documentation, see:
 - **[🐳 Docker Guide](docs/DOCKER.md)** - Docker setup with HuggingFace configuration
 
 ### 📋 Project Documentation
-- **[📋 RAG Technical Spec](RAG_CHAT_FRD.md)** - Complete RAG implementation specifications 🆕
+- **[📋 RAG Technical Spec](docs/RAG_CHAT_FRD.md)** - Complete RAG implementation specifications
 - **[✨ Code Quality](docs/CODE_QUALITY.md)** - Spotless & Checkstyle setup and usage guide
 - **[🔧 Technical Decisions](docs/AGENT.MD)** - Implementation plan and technical choices
 - **[📊 Project Summary](docs/PROJECT_SUMMARY.md)** - Project overview and statistics

@@ -235,7 +235,7 @@ RAG_SIMILARITY_THRESHOLD: 0.7
 - **[HUGGINGFACE_SETUP.md](./HUGGINGFACE_SETUP.md)** - Token setup guide
 - **[API_EXAMPLES.md](./API_EXAMPLES.md)** - Request/response examples  
 - **[DOCKER.md](./DOCKER.md)** - Environment configuration
-- **[RAG_CHAT_FRD.md](../RAG_CHAT_FRD.md)** - Full technical spec
+- **[RAG_CHAT_FRD.md](./RAG_CHAT_FRD.md)** - Full technical spec
 
 ---
 
