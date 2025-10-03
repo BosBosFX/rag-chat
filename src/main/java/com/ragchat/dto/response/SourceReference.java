@@ -13,13 +13,13 @@ import lombok.NoArgsConstructor;
 @Builder
 public class SourceReference {
 
-    private UUID documentId;
+  private UUID documentId;
 
-    private String title;
+  private String title;
 
-    private String snippet;
+  private String snippet;
 
-    private double relevanceScore;
+  private double relevanceScore;
 
-    private int chunkIndex;
+  private int chunkIndex;
 }

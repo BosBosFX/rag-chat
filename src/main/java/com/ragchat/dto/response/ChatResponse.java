@@ -14,13 +14,13 @@ import lombok.NoArgsConstructor;
 @Builder
 public class ChatResponse {
 
-    private UUID sessionId;
+  private UUID sessionId;
 
-    private UUID messageId;
+  private UUID messageId;
 
-    private String response;
+  private String response;
 
-    private List<SourceReference> sources;
+  private List<SourceReference> sources;
 
-    private RetrievalMetadata retrievalMetadata;
+  private RetrievalMetadata retrievalMetadata;
 }

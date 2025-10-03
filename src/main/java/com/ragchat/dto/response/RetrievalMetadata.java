@@ -12,13 +12,13 @@ import lombok.NoArgsConstructor;
 @Builder
 public class RetrievalMetadata {
 
-    private int chunksRetrieved;
+  private int chunksRetrieved;
 
-    private double averageScore;
+  private double averageScore;
 
-    private long retrievalTimeMs;
+  private long retrievalTimeMs;
 
-    private long generationTimeMs;
+  private long generationTimeMs;
 
-    private long totalTimeMs;
+  private long totalTimeMs;
 }
