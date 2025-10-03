@@ -37,18 +37,27 @@
 
 **Note:** Phase 2.7 testing deferred to Phase 5 (Testing & Polish) to prioritize getting end-to-end RAG working first. Will add comprehensive tests for ChunkingService, EmbeddingService, DocumentService, and DocumentController in Phase 5 with real HF API integration tests.
 
+### ✅ Phase 3 Completed (Vector Search):
+
+- [x] Phase 3.1: Implement vector similarity search ✅ (Done in Phase 1)
+- [~] Phase 3.2: Create search endpoint ⏸️ **DEFERRED TO PHASE 5**
+- [x] Phase 3.3: Performance optimization ✅ (IVFFlat index in Phase 1)
+- [x] Phase 3.4: Integration tests ✅ (17 tests in Phase 1)
+- [x] Phase 3.5: Search accuracy validation ✅ (Tested in Phase 1)
+
+**Note:** Vector search already implemented in Phase 1 (DocumentChunkRepository). Search endpoint (3.2) deferred to Phase 5 as it's useful for debugging but not critical for RAG flow.
+
 ### 🚧 In Progress:
 
-- [ ] Phase 3: Vector Search (NEXT)
+- [ ] Phase 4: RAG Integration (NEXT)
 
 ### 📋 Pending:
 
-- Phase 4: RAG Integration
-- Phase 5: Testing & Polish (includes deferred Phase 2.7 tests)
+- Phase 5: Testing & Polish (includes Phase 2.7 tests + Phase 3.2 search endpoint)
 - Phase 6: Documentation & Delivery
 
-**Test Stats:** 104 tests, 100% passing (Phase 2 tests deferred)  
-**Last Updated:** October 3, 2025 - 09:25 UTC
+**Test Stats:** 104 tests, 100% passing (including 17 vector search tests)  
+**Last Updated:** October 3, 2025 - 09:30 UTC
 
 ---
 
@@ -1190,16 +1199,16 @@ public class RagConfig {
 
 #### **Tasks:**
 
-- [ ] 3.1: Implement vector similarity search
-  - [ ] Native SQL queries with pgvector
-  - [ ] Cosine similarity calculation
-  - [ ] Threshold filtering
-- [ ] 3.2: Create search endpoint
-- [ ] 3.3: Performance optimization
-  - [ ] Index tuning
-  - [ ] Query optimization
-- [ ] 3.4: Integration tests
-- [ ] 3.5: Search accuracy validation
+- [x] 3.1: Implement vector similarity search ✅ **COMPLETED IN PHASE 1**
+  - [x] Native SQL queries with pgvector
+  - [x] Cosine similarity calculation
+  - [x] Threshold filtering
+- [~] 3.2: Create search endpoint ⏸️ **DEFERRED TO PHASE 5**
+- [x] 3.3: Performance optimization ✅ **COMPLETED IN PHASE 1**
+  - [x] Index tuning (IVFFlat index)
+  - [x] Query optimization
+- [x] 3.4: Integration tests ✅ **COMPLETED IN PHASE 1**
+- [x] 3.5: Search accuracy validation ✅ **COMPLETED IN PHASE 1**
 
 **Acceptance Criteria:**
 
@@ -1246,14 +1255,22 @@ public class RagConfig {
 
 #### **Tasks:**
 
-- [ ] 5.1: Comprehensive integration tests
-- [ ] 5.2: Performance testing
-- [ ] 5.3: Error handling validation
-- [ ] 5.4: API documentation (Swagger)
-- [ ] 5.5: Code quality checks (Spotless, Checkstyle)
-- [ ] 5.6: Update README and documentation
-- [ ] 5.7: Create demo script
-- [ ] 5.8: Load testing (optional)
+- [ ] 5.1: **Complete deferred Phase 2.7 tests**
+  - [ ] ChunkingService tests
+  - [ ] EmbeddingService tests (with real HF API)
+  - [ ] DocumentService tests
+  - [ ] DocumentController integration tests
+- [ ] 5.2: **Create deferred Phase 3.2 search endpoint**
+  - [ ] POST /api/v1/search for debugging/testing
+  - [ ] Integration tests
+- [ ] 5.3: Comprehensive RAG integration tests
+- [ ] 5.4: Performance testing
+- [ ] 5.5: Error handling validation
+- [ ] 5.6: API documentation (Swagger)
+- [ ] 5.7: Code quality checks (Spotless, Checkstyle)
+- [ ] 5.8: Update README and documentation
+- [ ] 5.9: Create demo script
+- [ ] 5.10: Load testing (optional)
 
 **Acceptance Criteria:**
 
