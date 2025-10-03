@@ -15,9 +15,7 @@ import org.springframework.stereotype.Service;
 /**
  * Implementation of HuggingFaceService for LLM text generation.
  *
- * <p>
- * Uses Hugging Face Inference API to generate responses using
- * Mistral-7B-Instruct model.
+ * <p>Uses Hugging Face Inference API to generate responses using Mistral-7B-Instruct model.
  */
 @Service
 @Slf4j
@@ -32,12 +30,13 @@ public class HuggingFaceServiceImpl implements HuggingFaceService {
   public HuggingFaceServiceImpl(HuggingFaceConfig config) {
     this.config = config;
     this.objectMapper = new ObjectMapper();
-    this.httpClient = new OkHttpClient.Builder()
-        .connectTimeout(config.getTimeoutSeconds(), TimeUnit.SECONDS)
-        .readTimeout(config.getTimeoutSeconds(), TimeUnit.SECONDS)
-        .writeTimeout(config.getTimeoutSeconds(), TimeUnit.SECONDS)
-        .retryOnConnectionFailure(true)
-        .build();
+    this.httpClient =
+        new OkHttpClient.Builder()
+            .connectTimeout(config.getTimeoutSeconds(), TimeUnit.SECONDS)
+            .readTimeout(config.getTimeoutSeconds(), TimeUnit.SECONDS)
+            .writeTimeout(config.getTimeoutSeconds(), TimeUnit.SECONDS)
+            .retryOnConnectionFailure(true)
+            .build();
 
     log.info("HuggingFaceService initialized with LLM model: {}", config.getLlmModel());
   }
@@ -67,12 +66,13 @@ public class HuggingFaceServiceImpl implements HuggingFaceService {
 
       String requestJson = objectMapper.writeValueAsString(requestBody);
 
-      Request request = new Request.Builder()
-          .url(config.getLlmModelUrl())
-          .addHeader("Authorization", "Bearer " + config.getApiKey())
-          .addHeader("Content-Type", "application/json")
-          .post(RequestBody.create(requestJson, JSON))
-          .build();
+      Request request =
+          new Request.Builder()
+              .url(config.getLlmModelUrl())
+              .addHeader("Authorization", "Bearer " + config.getApiKey())
+              .addHeader("Content-Type", "application/json")
+              .post(RequestBody.create(requestJson, JSON))
+              .build();
 
       // Execute request
       try (Response response = httpClient.newCall(request).execute()) {

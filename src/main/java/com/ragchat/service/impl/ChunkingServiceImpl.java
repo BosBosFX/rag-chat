@@ -50,6 +50,26 @@ public class ChunkingServiceImpl implements ChunkingService {
     int textLength = cleanText.length();
     int minChunkSize = ragConfig.getChunking().getMinChunkSize();
 
+    // For very short text, create a single chunk regardless of min size
+    if (textLength <= chunkSize) {
+      if (!cleanText.isEmpty()) {
+        TextChunk chunk =
+            TextChunk.builder()
+                .text(cleanText)
+                .index(0)
+                .startChar(0)
+                .endChar(textLength)
+                .tokenCount(estimateTokenCount(cleanText))
+                .build();
+        chunks.add(chunk);
+        log.debug(
+            "Created single chunk for short text ({} chars < chunk size {})",
+            textLength,
+            chunkSize);
+      }
+      return chunks;
+    }
+
     int currentStart = 0;
     int chunkIndex = 0;
 
