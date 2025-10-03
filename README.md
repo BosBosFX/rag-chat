@@ -102,13 +102,14 @@ This microservice is a **complete RAG system** with AI integration. Here's the f
 
 ### Key Technologies:
 
-- 🧮 **Vector Embeddings:** BAAI/bge-small-en-v1.5 (384-dim)
-- 🤖 **LLM:** HuggingFaceH4/zephyr-7b-beta (7B params)
+- 🧮 **Vector Embeddings:** BAAI/bge-small-en-v1.5 (384-dim) - For semantic search
+- 🤖 **LLM:** HuggingFaceH4/zephyr-7b-beta (7B params) - For text generation
 - 🔍 **Vector DB:** PostgreSQL + pgvector extension
 - 📊 **Similarity:** Cosine distance with IVFFlat indexing
 - ⚡ **Performance:** ~5s per query (4s retrieval + 0.5s generation)
 
-**📖 For complete flow explanation, see [RAG Flow Guide](docs/RAG_FLOW_EXPLANATION.md)**
+**📖 For complete flow explanation, see [RAG Flow Guide](docs/RAG_FLOW_EXPLANATION.md)**  
+**🧠 Why 2 models? See [Models Explained](docs/MODELS_EXPLAINED.md)** - Learn the difference between Embedding and LLM
 
 ## 🛠️ Tech Stack
 
@@ -681,7 +682,8 @@ For comprehensive documentation, see:
 
 ### 🤖 RAG System Documentation
 - **[🔄 RAG Flow Guide](docs/RAG_FLOW_EXPLANATION.md)** - Complete 9-step RAG pipeline explanation with performance metrics
-- **[🤗 HuggingFace Setup](docs/HUGGINGFACE_SETUP.md)** - Token setup, model configuration, and troubleshooting 🆕
+- **[🤗 HuggingFace Setup](docs/HUGGINGFACE_SETUP.md)** - Token setup, model configuration, and troubleshooting
+- **[🧠 Models Explained](docs/MODELS_EXPLAINED.md)** - Embedding vs LLM: What they do and why we need both 🆕
 - **[📖 API Examples](docs/API_EXAMPLES.md)** - Complete cURL examples including RAG chat endpoints
 - **[🐳 Docker Guide](docs/DOCKER.md)** - Docker setup with HuggingFace configuration
 
