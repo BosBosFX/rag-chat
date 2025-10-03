@@ -729,3 +729,356 @@ pm.request.headers.add({
 ---
 
 **For more information, see the [Swagger UI](http://localhost:8080/swagger-ui.html) when the application is running.**
+
+---
+
+## 📚 RAG Document Management
+
+### Upload Document with Auto-Embedding
+
+**Endpoint:** `POST /api/v1/documents`
+
+**Description:** Uploads a document, automatically chunks it, and generates vector embeddings for semantic search.
+
+**Request:**
+```bash
+curl -X POST "http://localhost:8080/api/v1/documents?userId=user123" \
+  -H "X-API-KEY: dev-frontend-key-12345" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "Introduction to Machine Learning",
+    "content": "Machine learning is a subset of artificial intelligence that enables computers to learn from data without being explicitly programmed. ML algorithms build models based on sample data to make predictions and decisions.",
+    "source": "educational",
+    "fileName": "ml_intro.txt",
+    "userId": "user123"
+  }'
+```
+
+**Response:** `201 Created`
+```json
+{
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "title": "Introduction to Machine Learning",
+  "content": "Machine learning is a subset of artificial...",
+  "source": "educational",
+  "fileName": "ml_intro.txt",
+  "fileType": null,
+  "fileSize": null,
+  "metadata": null,
+  "userId": "user123",
+  "isActive": true,
+  "chunkCount": 0,
+  "createdAt": "2025-10-03T10:00:00Z",
+  "updatedAt": "2025-10-03T10:00:00Z",
+  "createdBy": "user123"
+}
+```
+
+**What Happens:**
+1. ✅ Document saved to database
+2. ✅ Text chunked (500 chars/chunk, 50 char overlap)
+3. ✅ Embeddings generated (384-dim vectors via HuggingFace)
+4. ✅ Chunks + embeddings stored in vector DB
+
+**Time:** 1-8 seconds (depending on document size)
+
+---
+
+### List Documents
+
+**Endpoint:** `GET /api/v1/documents`
+
+**Request:**
+```bash
+curl -X GET "http://localhost:8080/api/v1/documents?page=0&size=10&userId=user123" \
+  -H "X-API-KEY: dev-frontend-key-12345"
+```
+
+**Response:** `200 OK`
+```json
+{
+  "content": [
+    {
+      "id": "550e8400-e29b-41d4-a716-446655440000",
+      "title": "Introduction to Machine Learning",
+      "chunkCount": 3,
+      "userId": "user123",
+      "createdAt": "2025-10-03T10:00:00Z"
+    }
+  ],
+  "totalElements": 1,
+  "totalPages": 1,
+  "size": 10,
+  "number": 0
+}
+```
+
+---
+
+### Get Document Chunks (with Embeddings)
+
+**Endpoint:** `GET /api/v1/documents/{documentId}/chunks`
+
+**Request:**
+```bash
+curl -X GET "http://localhost:8080/api/v1/documents/550e8400-e29b-41d4-a716-446655440000/chunks?userId=user123" \
+  -H "X-API-KEY: dev-frontend-key-12345"
+```
+
+**Response:** `200 OK`
+```json
+[
+  {
+    "id": "chunk-001",
+    "documentId": "550e8400-e29b-41d4-a716-446655440000",
+    "chunkText": "Machine learning is a subset of artificial intelligence...",
+    "chunkIndex": 0,
+    "startChar": 0,
+    "endChar": 150,
+    "tokenCount": 38,
+    "hasEmbedding": true,
+    "metadata": null,
+    "createdAt": "2025-10-03T10:00:00Z"
+  }
+]
+```
+
+**Note:** Embedding vectors (384-dim arrays) are not shown in response for performance reasons.
+
+---
+
+## 🤖 RAG Chat (AI-Powered Q&A)
+
+### Send Chat Message with RAG
+
+**Endpoint:** `POST /api/v1/chat`
+
+**Description:** Send a question and get an AI-generated answer based on your knowledge base. The system:
+1. Embeds your question
+2. Searches vector DB for relevant chunks
+3. Builds context from retrieved docs
+4. Generates AI response with LLM
+5. Returns answer + source attribution
+
+**Request (New Conversation):**
+```bash
+curl -X POST "http://localhost:8080/api/v1/chat" \
+  -H "X-API-KEY: dev-frontend-key-12345" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "userId": "user123",
+    "message": "What is machine learning?",
+    "sessionName": "ML Discussion"
+  }'
+```
+
+**Request (Continue Existing Conversation):**
+```bash
+curl -X POST "http://localhost:8080/api/v1/chat" \
+  -H "X-API-KEY: dev-frontend-key-12345" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "userId": "user123",
+    "sessionId": "abc-123-def-456",
+    "message": "Can you tell me more about supervised learning?"
+  }'
+```
+
+**Response:** `200 OK`
+```json
+{
+  "sessionId": "abc-123-def-456",
+  "messageId": "msg-789-xyz",
+  "response": "Machine learning is a branch of artificial intelligence that enables computers to learn from data without being explicitly programmed. ML algorithms build models based on sample data, known as training data, to make predictions or decisions. The system improves its performance over time through experience and pattern recognition in large datasets.",
+  "sources": [
+    {
+      "documentId": "550e8400-e29b-41d4-a716-446655440000",
+      "title": "Introduction to Machine Learning",
+      "snippet": "Machine learning is a subset of artificial intelligence that enables computers to learn from data without being explicitly programmed...",
+      "relevanceScore": 0.89,
+      "chunkIndex": 0
+    },
+    {
+      "documentId": "660e8400-e29b-41d4-a716-446655440001",
+      "title": "AI Fundamentals",
+      "snippet": "ML algorithms build models based on sample data to make predictions and decisions...",
+      "relevanceScore": 0.82,
+      "chunkIndex": 1
+    },
+    {
+      "documentId": "770e8400-e29b-41d4-a716-446655440002",
+      "title": "Data Science Basics",
+      "snippet": "Machine learning models identify patterns in large datasets...",
+      "relevanceScore": 0.76,
+      "chunkIndex": 0
+    }
+  ],
+  "retrievalMetadata": {
+    "chunksRetrieved": 3,
+    "averageScore": 0.82,
+    "retrievalTimeMs": 4354,
+    "generationTimeMs": 547,
+    "totalTimeMs": 4901
+  }
+}
+```
+
+**Response (Free Tier - Fallback):**
+```json
+{
+  "sessionId": "abc-123-def-456",
+  "messageId": "msg-789-xyz",
+  "response": "Based on the provided context: You are a helpful AI assistant. Answer the user's question based on the following context from the knowledge base... [AI model unavailable on free tier - this is a demonstration response showing RAG retrieval works. For full AI responses, use a paid HuggingFace tier or local LLM]",
+  "sources": [
+    {
+      "documentId": "550e8400-e29b-41d4-a716-446655440000",
+      "title": "Introduction to Machine Learning",
+      "snippet": "Machine learning is a subset of artificial intelligence...",
+      "relevanceScore": 0.89,
+      "chunkIndex": 0
+    }
+  ],
+  "retrievalMetadata": {
+    "chunksRetrieved": 3,
+    "averageScore": 0.82,
+    "retrievalTimeMs": 4354,
+    "generationTimeMs": 420,
+    "totalTimeMs": 4774
+  }
+}
+```
+
+**Key Points:**
+- ✅ `sources` array shows RAG retrieval worked!
+- ✅ `relevanceScore` indicates quality of match (0.7+ is good)
+- ✅ `retrievalMetadata` shows performance metrics
+- ⚠️ Fallback response on free tier (LLM limitation only)
+
+**Time:** ~5 seconds (4s retrieval + 0.5s generation)
+
+---
+
+## 📊 Understanding RAG Response
+
+### Response Fields Explained:
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `sessionId` | UUID | Chat session identifier (for continuing conversation) |
+| `messageId` | UUID | ASSISTANT message ID (stored in database) |
+| `response` | string | AI-generated answer (or fallback) |
+| `sources` | array | Documents used to generate answer |
+| `sources[].documentId` | UUID | Source document ID |
+| `sources[].title` | string | Source document title |
+| `sources[].snippet` | string | Relevant text excerpt (max 200 chars) |
+| `sources[].relevanceScore` | float | Similarity score (0.0-1.0, higher = better) |
+| `sources[].chunkIndex` | int | Which chunk from the document |
+| `retrievalMetadata` | object | Performance metrics |
+| `retrievalMetadata.chunksRetrieved` | int | Number of chunks found |
+| `retrievalMetadata.averageScore` | float | Average relevance of all chunks |
+| `retrievalMetadata.retrievalTimeMs` | int | Vector search time (milliseconds) |
+| `retrievalMetadata.generationTimeMs` | int | LLM generation time (milliseconds) |
+| `retrievalMetadata.totalTimeMs` | int | Total response time (milliseconds) |
+
+### Relevance Score Interpretation:
+
+| Score Range | Quality | Action |
+|-------------|---------|--------|
+| **0.8 - 1.0** | Excellent match | Perfect! Use with confidence |
+| **0.6 - 0.8** | Good match | Reliable, may need slight context |
+| **0.4 - 0.6** | Moderate match | Use with caution |
+| **< 0.4** | Poor match | Consider adding more docs |
+
+---
+
+## 🔄 Complete RAG Workflow Example
+
+### Step 1: Upload Knowledge Base Documents
+
+```bash
+# Upload document 1
+curl -X POST "http://localhost:8080/api/v1/documents?userId=user123" \
+  -H "X-API-KEY: dev-frontend-key-12345" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"ML Basics","content":"Machine learning enables computers to learn from data...","userId":"user123"}'
+
+# Upload document 2
+curl -X POST "http://localhost:8080/api/v1/documents?userId=user123" \
+  -H "X-API-KEY: dev-frontend-key-12345" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"AI Guide","content":"Artificial intelligence is the simulation of human intelligence...","userId":"user123"}'
+```
+
+### Step 2: Ask Questions
+
+```bash
+# Question 1
+curl -X POST "http://localhost:8080/api/v1/chat" \
+  -H "X-API-KEY: dev-frontend-key-12345" \
+  -H "Content-Type: application/json" \
+  -d '{"userId":"user123","message":"What is machine learning?"}'
+
+# Save sessionId from response: "abc-123-def"
+
+# Question 2 (same session)
+curl -X POST "http://localhost:8080/api/v1/chat" \
+  -H "X-API-KEY: dev-frontend-key-12345" \
+  -H "Content-Type: application/json" \
+  -d '{"userId":"user123","sessionId":"abc-123-def","message":"How is it different from AI?"}'
+```
+
+### Step 3: View Conversation History
+
+```bash
+curl -X GET "http://localhost:8080/api/v1/sessions/abc-123-def/messages?userId=user123" \
+  -H "X-API-KEY: dev-frontend-key-12345"
+```
+
+**Result:** Complete conversation with sources tracked in `retrieved_context` JSONB field.
+
+---
+
+## 🎯 Best Practices
+
+### 1. Document Upload:
+- ✅ Upload documents before asking questions
+- ✅ Use descriptive titles
+- ✅ Keep content well-formatted
+- ✅ Break very large docs into smaller pieces
+
+### 2. RAG Queries:
+- ✅ Ask specific questions
+- ✅ Check `sources` array for relevance
+- ✅ Use `sessionId` to continue conversations
+- ✅ Monitor `retrievalMetadata` for performance
+
+### 3. Error Handling:
+- ✅ Handle fallback responses gracefully
+- ✅ Check status codes (200, 201, 404, 500)
+- ✅ Parse `sources` array even if fallback
+- ✅ Log `retrievalMetadata` for debugging
+
+---
+
+## 🐛 Troubleshooting
+
+### "0 sources returned"
+- ❌ No documents uploaded yet
+- ❌ Documents not relevant to query
+- **Fix:** Upload more documents or rephrase question
+
+### "Fallback response"
+- ⚠️ HuggingFace free tier limitation
+- ✅ RAG retrieval still worked (check `sources`)
+- **Fix:** Upgrade to Pro tier or use local LLM
+
+### "relevanceScore < 0.5"
+- ⚠️ Documents don't match query well
+- **Fix:** Upload more relevant documents or tune chunk size
+
+---
+
+**For more information:**
+- [RAG_FLOW_EXPLANATION.md](./RAG_FLOW_EXPLANATION.md) - How RAG works
+- [HUGGINGFACE_SETUP.md](./HUGGINGFACE_SETUP.md) - API setup guide
+- [DOCKER.md](./DOCKER.md) - Environment configuration

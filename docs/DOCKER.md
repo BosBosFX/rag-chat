@@ -571,3 +571,223 @@ docker buildx build --platform linux/amd64,linux/arm64 -t rag-chat-service:lates
 ---
 
 **For local development tips, see [README.md](../README.md)**
+
+---
+
+## 🤗 HuggingFace Configuration
+
+### Environment Variables for RAG
+
+The RAG system requires HuggingFace Inference API configuration. Add these to your `docker-compose.yml`:
+
+```yaml
+services:
+  app:
+    environment:
+      # HuggingFace API Configuration
+      HF_API_KEY: ${HF_API_KEY}  # Required! Get from huggingface.co
+      HF_EMBEDDING_MODEL: ${HF_EMBEDDING_MODEL:-BAAI/bge-small-en-v1.5}
+      HF_LLM_MODEL: ${HF_LLM_MODEL:-HuggingFaceH4/zephyr-7b-beta}
+      
+      # RAG System Configuration
+      RAG_CHUNK_SIZE: ${RAG_CHUNK_SIZE:-500}
+      RAG_CHUNK_OVERLAP: ${RAG_CHUNK_OVERLAP:-50}
+      RAG_TOP_K_RESULTS: ${RAG_TOP_K_RESULTS:-3}
+      RAG_SIMILARITY_THRESHOLD: ${RAG_SIMILARITY_THRESHOLD:-0.7}
+```
+
+### Quick Setup
+
+1. **Get HuggingFace Token:**
+   ```bash
+   # Visit: https://huggingface.co/settings/tokens
+   # Create token with "Inference API" permission
+   # Copy token: hf_xxxxxxxxxxxxx
+   ```
+
+2. **Set Environment Variable:**
+   ```bash
+   export HF_API_KEY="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"
+   ```
+
+3. **Start Services:**
+   ```bash
+   HF_API_KEY=$HF_API_KEY docker-compose up -d
+   ```
+
+### Configuration Reference
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| **HF_API_KEY** | **(required)** | Your HuggingFace API token |
+| **HF_EMBEDDING_MODEL** | BAAI/bge-small-en-v1.5 | Model for text embeddings (384-dim) |
+| **HF_LLM_MODEL** | HuggingFaceH4/zephyr-7b-beta | Model for text generation (7B params) |
+| **RAG_CHUNK_SIZE** | 500 | Characters per document chunk |
+| **RAG_CHUNK_OVERLAP** | 50 | Overlap between chunks (for context) |
+| **RAG_TOP_K_RESULTS** | 3 | Number of chunks to retrieve |
+| **RAG_SIMILARITY_THRESHOLD** | 0.7 | Minimum similarity score (0.0-1.0) |
+
+### Model Options
+
+#### Embedding Models (Free Tier ✅):
+
+| Model | Dimensions | Speed | Recommended |
+|-------|------------|-------|-------------|
+| **BAAI/bge-small-en-v1.5** | 384 | Fast | ✅ Yes |
+| sentence-transformers/all-MiniLM-L6-v2 | 384 | Fast | OK |
+| sentence-transformers/all-mpnet-base-v2 | 768 | Slower | Better accuracy |
+
+#### LLM Models (Pro Tier 💰):
+
+| Model | Size | Speed | Recommended |
+|-------|------|-------|-------------|
+| **HuggingFaceH4/zephyr-7b-beta** | 7B | Fast | ✅ Yes |
+| mistralai/Mistral-7B-Instruct-v0.1 | 7B | Fast | Good |
+| google/flan-t5-xl | 3B | Faster | OK |
+
+**Note:** Large LLMs require HuggingFace Pro ($9/month) for instant inference. Free tier will return fallback responses.
+
+### Tuning RAG Parameters
+
+#### Chunk Size:
+```yaml
+RAG_CHUNK_SIZE: 500  # Default
+```
+- **Smaller (200-300):** Better precision, more chunks
+- **Larger (800-1000):** More context, fewer chunks
+- **Recommendation:** 500 for general use, 300 for FAQs
+
+#### Chunk Overlap:
+```yaml
+RAG_CHUNK_OVERLAP: 50  # Default
+```
+- **Smaller (20-30):** Less redundancy
+- **Larger (100-150):** Better context continuity
+- **Recommendation:** 10% of chunk size
+
+#### Top-K Results:
+```yaml
+RAG_TOP_K_RESULTS: 3  # Default
+```
+- **Fewer (1-2):** Faster, more focused
+- **More (5-10):** More context, slower
+- **Recommendation:** 3-5 for most use cases
+
+#### Similarity Threshold:
+```yaml
+RAG_SIMILARITY_THRESHOLD: 0.7  # Default
+```
+- **Higher (0.8-0.9):** Only very relevant docs
+- **Lower (0.5-0.6):** More results, less precise
+- **Recommendation:** 0.7 for balanced results
+
+### Troubleshooting
+
+**Issue:** Services fail to start
+```bash
+# Check logs
+docker-compose logs app | grep "HuggingFace"
+
+# Common issues:
+# - HF_API_KEY not set
+# - Invalid token
+# - Network connectivity
+```
+
+**Issue:** Embeddings fail (500 error)
+```bash
+# Test HF API directly
+curl -X POST "https://api-inference.huggingface.co/models/BAAI/bge-small-en-v1.5" \
+  -H "Authorization: Bearer $HF_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"inputs": "test"}'
+
+# Should return: array of 384 floats
+```
+
+**Issue:** Fallback responses
+- ✅ This is expected on free tier!
+- ✅ Check `sources` array - RAG still works
+- ⚠️ Upgrade to Pro for full LLM responses
+
+### Complete docker-compose.yml Example
+
+```yaml
+version: '3.8'
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg15
+    container_name: ragchat-postgres
+    environment:
+      POSTGRES_DB: ragchat
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ragchat-app
+    ports:
+      - "8080:8080"
+    environment:
+      # Database
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ragchat
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      
+      # API Keys
+      API_KEY_1: dev-frontend-key-12345
+      
+      # HuggingFace (RAG)
+      HF_API_KEY: ${HF_API_KEY}
+      HF_EMBEDDING_MODEL: BAAI/bge-small-en-v1.5
+      HF_LLM_MODEL: HuggingFaceH4/zephyr-7b-beta
+      
+      # RAG Configuration
+      RAG_CHUNK_SIZE: 500
+      RAG_CHUNK_OVERLAP: 50
+      RAG_TOP_K_RESULTS: 3
+      RAG_SIMILARITY_THRESHOLD: 0.7
+    depends_on:
+      - postgres
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  postgres_data:
+```
+
+### Start Command
+
+```bash
+# Set HF token and start
+export HF_API_KEY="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"
+HF_API_KEY=$HF_API_KEY docker-compose up -d
+
+# Verify startup
+docker-compose ps
+docker-compose logs app | grep "initialized"
+```
+
+**Expected output:**
+```
+EmbeddingService initialized with model: BAAI/bge-small-en-v1.5 (384D)
+HuggingFaceService initialized with LLM model: HuggingFaceH4/zephyr-7b-beta
+```
+
+---
+
+**For detailed HuggingFace setup:** See [HUGGINGFACE_SETUP.md](./HUGGINGFACE_SETUP.md)
+
+**For RAG system explanation:** See [RAG_FLOW_EXPLANATION.md](./RAG_FLOW_EXPLANATION.md)

@@ -36,6 +36,12 @@
         <spotless.version>2.41.1</spotless.version>
         <checkstyle.version>3.3.1</checkstyle.version>
         <google-java-format.version>1.19.1</google-java-format.version>
+        
+        <!-- RAG AI Integration Versions -->
+        <langchain4j.version>0.27.1</langchain4j.version>
+        <pgvector.version>0.1.4</pgvector.version>
+        <okhttp.version>4.12.0</okhttp.version>
+        <tika.version>2.9.1</tika.version>
     </properties>
 
     <dependencies>
@@ -138,6 +144,45 @@
         <dependency>
             <groupId>io.micrometer</groupId>
             <artifactId>micrometer-registry-prometheus</artifactId>
+        </dependency>
+
+        <!-- ========================================== -->
+        <!-- RAG AI Integration Dependencies          -->
+        <!-- ========================================== -->
+        
+        <!-- LangChain4j for LLM integration -->
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j</artifactId>
+            <version>${langchain4j.version}</version>
+        </dependency>
+        
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j-hugging-face</artifactId>
+            <version>${langchain4j.version}</version>
+        </dependency>
+
+        <!-- pgvector support for PostgreSQL -->
+        <dependency>
+            <groupId>com.pgvector</groupId>
+            <artifactId>pgvector</artifactId>
+            <version>${pgvector.version}</version>
+        </dependency>
+
+        <!-- OkHttp HTTP Client (for Hugging Face API calls) -->
+        <dependency>
+            <groupId>com.squareup.okhttp3</groupId>
+            <artifactId>okhttp</artifactId>
+            <version>${okhttp.version}</version>
+        </dependency>
+
+        <!-- Apache Tika for document parsing (optional - for future PDF support) -->
+        <dependency>
+            <groupId>org.apache.tika</groupId>
+            <artifactId>tika-core</artifactId>
+            <version>${tika.version}</version>
+            <optional>true</optional>
         </dependency>
 
         <!-- Testing -->

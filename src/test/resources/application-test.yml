@@ -1,8 +1,4 @@
 spring:
-  datasource:
-    url: jdbc:tc:postgresql:15-alpine:///test
-    driver-class-name: org.testcontainers.jdbc.ContainerDatabaseDriver
-
   jpa:
     hibernate:
       ddl-auto: none
@@ -11,6 +7,7 @@ spring:
   flyway:
     enabled: true
     clean-disabled: false
+    baseline-on-migrate: true
 
   # Disable Redis for tests
   data:
@@ -44,3 +41,25 @@ logging:
     com.ragchat: DEBUG
     org.testcontainers: INFO
     tc: INFO
+
+# Hugging Face test configuration (dummy values for tests)
+huggingface:
+  api-key: test-dummy-hf-key-for-testing
+  embedding-model: sentence-transformers/all-MiniLM-L6-v2
+  llm-model: mistralai/Mistral-7B-Instruct-v0.1
+  embedding-dimension: 384
+
+# RAG test configuration
+rag:
+  chunking:
+    chunk-size: 500
+    chunk-overlap: 50
+    min-chunk-size: 100
+  retrieval:
+    top-k-results: 3
+    similarity-threshold: 0.7
+    max-context-length: 2000
+  generation:
+    max-tokens: 500
+    temperature: 0.7
+    include-sources: true
