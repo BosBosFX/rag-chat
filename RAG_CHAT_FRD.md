@@ -33,20 +33,22 @@
 - [x] Phase 2.4: Create DocumentController ✅
 - [x] Phase 2.5: Create DTOs and mappers ✅
 - [x] Phase 2.6: Seed sample documents ✅
+- [~] Phase 2.7: Unit and integration tests ⏸️ **DEFERRED TO PHASE 5**
+
+**Note:** Phase 2.7 testing deferred to Phase 5 (Testing & Polish) to prioritize getting end-to-end RAG working first. Will add comprehensive tests for ChunkingService, EmbeddingService, DocumentService, and DocumentController in Phase 5 with real HF API integration tests.
 
 ### 🚧 In Progress:
 
-- [ ] Phase 2.7: Unit and integration tests (NEXT)
+- [ ] Phase 3: Vector Search (NEXT)
 
 ### 📋 Pending:
 
-- Phase 3: Vector Search
 - Phase 4: RAG Integration
-- Phase 5: Testing & Polish
+- Phase 5: Testing & Polish (includes deferred Phase 2.7 tests)
 - Phase 6: Documentation & Delivery
 
-**Test Stats:** 104 tests, 100% passing  
-**Last Updated:** October 3, 2025 - 09:20 UTC
+**Test Stats:** 104 tests, 100% passing (Phase 2 tests deferred)  
+**Last Updated:** October 3, 2025 - 09:25 UTC
 
 ---
 
