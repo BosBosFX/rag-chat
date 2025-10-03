@@ -791,3 +791,109 @@ HuggingFaceService initialized with LLM model: HuggingFaceH4/zephyr-7b-beta
 **For detailed HuggingFace setup:** See [HUGGINGFACE_SETUP.md](./HUGGINGFACE_SETUP.md)
 
 **For RAG system explanation:** See [RAG_FLOW_EXPLANATION.md](./RAG_FLOW_EXPLANATION.md)
+
+---
+
+## 📊 Monitoring Stack (Grafana + Loki)
+
+The docker-compose includes a complete monitoring stack for log aggregation and visualization.
+
+### Services Included:
+
+| Service | Image | Port | Purpose |
+|---------|-------|------|---------|
+| **Loki** | grafana/loki:2.9.0 | 3100 | Log aggregation and storage |
+| **Promtail** | grafana/promtail:2.9.0 | - | Log collection from Docker |
+| **Grafana** | grafana/grafana:10.1.0 | 3000 | Log visualization dashboard |
+
+### Quick Access:
+
+```
+Grafana Dashboard: http://localhost:3000/
+Default Login:     admin / admin
+```
+
+### What It Does:
+
+1. **Promtail** watches Docker logs (all containers)
+2. **Promtail** extracts MDC fields (traceId, userId)
+3. **Promtail** ships logs to **Loki**
+4. **Loki** stores and indexes logs
+5. **Grafana** provides web UI to query and visualize
+
+### Configuration Files:
+
+**loki-config.yml** (root directory)
+- Storage configuration (filesystem)
+- Schema config with TSDB
+- Query cache settings
+
+**promtail-config.yml** (root directory)
+- Docker service discovery
+- Log pipeline with regex
+- MDC field extraction (traceId, userId, level)
+
+### Example Queries in Grafana:
+
+```logql
+# All app logs
+{container="ragchat-app"}
+
+# Track specific request
+{container="ragchat-app"} |= "traceId=abc-123-def"
+
+# User activity
+{container="ragchat-app"} |= "userId=demo-user"
+
+# Only errors
+{container="ragchat-app"} |= "ERROR"
+
+# RAG operations
+{container="ragchat-app"} |= "Processing RAG query"
+```
+
+### MDC (Mapped Diagnostic Context):
+
+Every log automatically includes:
+- **traceId:** Correlation ID to track request lifecycle
+- **userId:** User identification for audit trails
+
+**Example log:**
+```
+2025-10-03 11:03:08.127 INFO c.ragchat.config.RequestLoggingFilter 
+  - Incoming request: POST /api/v1/chat from 172.18.0.1 
+  - traceId=fc9fe146-9548-4390-995d-dc1cb734be1c 
+  - userId=demo-user
+```
+
+### First-Time Setup:
+
+See complete guide: **[docs/GRAFANA_SETUP.md](./GRAFANA_SETUP.md)**
+
+1. Start services: `docker-compose up -d`
+2. Open Grafana: http://localhost:3000
+3. Login: admin/admin
+4. Add Loki data source: `http://loki:3100`
+5. Start querying logs!
+
+### Troubleshooting:
+
+**No data in Grafana:**
+```bash
+# Check services
+docker-compose ps loki promtail grafana
+
+# Check Promtail logs
+docker-compose logs promtail
+
+# Restart monitoring stack
+docker-compose restart loki promtail grafana
+```
+
+**Can't login:**
+- Default: admin/admin
+- Reset: `docker-compose restart grafana`
+
+---
+
+**For detailed usage and demo guide:** See [GRAFANA_SETUP.md](./GRAFANA_SETUP.md)

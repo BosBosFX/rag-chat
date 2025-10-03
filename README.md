@@ -57,8 +57,9 @@ Production-ready RAG (Retrieval-Augmented Generation) system with vector search,
 - ✅ **Docker Support** - Full Docker & Docker Compose setup
 - ✅ **Database Migrations** - Flyway for version-controlled schema
 - ✅ **Health Checks** - Spring Actuator endpoints for monitoring
+- ✅ **Log Monitoring** - Grafana + Loki for real-time log aggregation and analysis
 - ✅ **API Documentation** - Interactive Swagger UI
-- ✅ **Comprehensive Testing** - 66 tests with unit & integration coverage
+- ✅ **Comprehensive Testing** - 104 tests with unit & integration coverage
 
 ## 🔄 How It Works
 
@@ -128,6 +129,7 @@ This microservice is a **complete RAG system** with AI integration. Here's the f
 | HTTP Client       | OkHttp                  | 4.12.0 🆕         |
 | Rate Limiting     | Bucket4j                | 8.7.0             |
 | API Documentation | SpringDoc OpenAPI       | 2.2.0             |
+| **Log Monitoring** | **Grafana + Loki**     | **10.1.0 + 2.9.0** 🆕 |
 | Testing           | JUnit 5, Testcontainers | Latest            |
 | Build Tool        | Maven                   | 3.9+              |
 
@@ -160,12 +162,15 @@ export HF_API_KEY="hf_your_token_here"
 HF_API_KEY=$HF_API_KEY docker-compose up --build
 
 # 5. Access the application
-# API: http://localhost:8080
-# Swagger UI: http://localhost:8080/swagger-ui.html
-# pgAdmin: http://localhost:5050
+# Frontend:  http://localhost:8080/
+# Grafana:   http://localhost:3000/         (Login: admin/admin)
+# Swagger:   http://localhost:8080/swagger-ui.html
+# pgAdmin:   http://localhost:5050
 ```
 
 **⚠️ Important:** RAG features require HuggingFace token! See [HuggingFace Setup Guide](docs/HUGGINGFACE_SETUP.md)
+
+**📊 First Time Grafana Setup:** After starting services, configure Grafana Loki data source - see [Grafana Setup Guide](docs/GRAFANA_SETUP.md)
 
 ### Option 2: Local Development
 
@@ -267,6 +272,22 @@ Once the application is running, access the interactive API documentation at:
 | ------ | --------------------------------------- | ------------------------------- |
 | POST   | `/api/v1/sessions/{sessionId}/messages` | Add a message to a session      |
 | GET    | `/api/v1/sessions/{sessionId}/messages` | Get message history (paginated) |
+
+#### RAG Chat (AI-Powered)
+
+| Method | Endpoint        | Description                               |
+| ------ | --------------- | ----------------------------------------- |
+| POST   | `/api/v1/chat`  | Send message with RAG (retrieval + AI)    |
+
+#### Document Management
+
+| Method | Endpoint                              | Description                        |
+| ------ | ------------------------------------- | ---------------------------------- |
+| POST   | `/api/v1/documents`                   | Upload and process document        |
+| GET    | `/api/v1/documents`                   | List documents (paginated)         |
+| GET    | `/api/v1/documents/{id}`              | Get document by ID                 |
+| GET    | `/api/v1/documents/{id}/chunks`       | Get document chunks with embeddings|
+| DELETE | `/api/v1/documents/{id}`              | Delete document                    |
 
 #### Health & Monitoring
 
@@ -545,6 +566,60 @@ curl http://localhost:8080/actuator/metrics
 curl http://localhost:8080/actuator/prometheus
 ```
 
+## 📊 Log Monitoring (Grafana Loki)
+
+The system includes **Grafana + Loki** for professional log monitoring and analysis.
+
+### Access Grafana
+
+**URL:** http://localhost:3000  
+**Login:** `admin` / `admin`
+
+### Quick Setup (First Time - 30 seconds)
+
+1. Open Grafana → **⚙️ Settings** → **Data sources**
+2. Click **"Add data source"** → Select **"Loki"**
+3. Set URL: `http://loki:3100`
+4. Click **"Save & Test"** → ✅ Connected!
+
+### Query Examples
+
+**View all application logs:**
+```
+{container="ragchat-app"}
+```
+
+**Filter by trace ID (track entire request):**
+```
+{container="ragchat-app"} |= "traceId=fc9fe146-9548-4390"
+```
+
+**Filter by user:**
+```
+{container="ragchat-app"} |= "userId=demo-user"
+```
+
+**See only errors:**
+```
+{container="ragchat-app"} |= "ERROR"
+```
+
+**RAG operations only:**
+```
+{container="ragchat-app"} |= "Processing RAG query"
+```
+
+### Features
+
+- ✅ **Real-time log streaming** (Live tail mode)
+- ✅ **Correlation ID tracking** (traceId across all logs)
+- ✅ **User activity tracking** (userId filtering)
+- ✅ **Log level filtering** (INFO, DEBUG, WARN, ERROR)
+- ✅ **Time range selection** (Last 5min, 1hr, custom)
+- ✅ **Advanced queries** (LogQL with regex)
+
+**For complete setup guide, see [Grafana Setup](docs/GRAFANA_SETUP.md)**
+
 ## 🔧 Troubleshooting
 
 ### Application won't start
@@ -683,7 +758,8 @@ For comprehensive documentation, see:
 ### 🤖 RAG System Documentation
 - **[🔄 RAG Flow Guide](docs/RAG_FLOW_EXPLANATION.md)** - Complete 9-step RAG pipeline explanation with performance metrics
 - **[🤗 HuggingFace Setup](docs/HUGGINGFACE_SETUP.md)** - Token setup, model configuration, and troubleshooting
-- **[🧠 Models Explained](docs/MODELS_EXPLAINED.md)** - Embedding vs LLM: What they do and why we need both 🆕
+- **[🧠 Models Explained](docs/MODELS_EXPLAINED.md)** - Embedding vs LLM: What they do and why we need both
+- **[📊 Grafana Monitoring](docs/GRAFANA_SETUP.md)** - Log monitoring with Grafana Loki, queries, and demo guide 🆕
 - **[📖 API Examples](docs/API_EXAMPLES.md)** - Complete cURL examples including RAG chat endpoints
 - **[🐳 Docker Guide](docs/DOCKER.md)** - Docker setup with HuggingFace configuration
 
