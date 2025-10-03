@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAG Chat - AI-Powered Knowledge Base</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .message-user {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .message-assistant {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        .source-card {
+            transition: all 0.3s ease;
+        }
+        .source-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .chat-container {
+            height: calc(100vh - 200px);
+        }
+        .typing-indicator span {
+            animation: typing 1.4s infinite;
+        }
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        @keyframes typing {
+            0%, 60%, 100% { opacity: 0.3; }
+            30% { opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900">🤖 RAG Chat System</h1>
+                    <p class="text-sm text-gray-500">AI-Powered Knowledge Base with Vector Search</p>
+                </div>
+                <div class="flex gap-3">
+                    <button onclick="showUploadModal()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                        📄 Upload Document
+                    </button>
+                    <button onclick="newSession()" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition">
+                        ➕ New Chat
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Chat Section (2/3 width) -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-lg shadow-lg">
+                    <!-- Chat Header -->
+                    <div class="border-b border-gray-200 px-6 py-4">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <h2 class="text-lg font-semibold text-gray-900" id="sessionName">New Chat Session</h2>
+                                <p class="text-sm text-gray-500" id="sessionId">No active session</p>
+                            </div>
+                            <div class="text-sm text-gray-500" id="messageCount">0 messages</div>
+                        </div>
+                    </div>
+
+                    <!-- Messages Container -->
+                    <div id="chatMessages" class="chat-container overflow-y-auto px-6 py-4 space-y-4">
+                        <!-- Welcome Message -->
+                        <div class="text-center py-12">
+                            <div class="text-6xl mb-4">🤖</div>
+                            <h3 class="text-xl font-semibold text-gray-700 mb-2">Welcome to RAG Chat!</h3>
+                            <p class="text-gray-500 mb-4">Upload documents and ask questions to get AI-powered answers with source attribution.</p>
+                            <div class="flex justify-center gap-4 mt-6">
+                                <div class="text-center">
+                                    <div class="text-3xl mb-2">📚</div>
+                                    <div class="text-sm text-gray-600">Vector Search</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-3xl mb-2">🧠</div>
+                                    <div class="text-sm text-gray-600">AI Responses</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-3xl mb-2">🔗</div>
+                                    <div class="text-sm text-gray-600">Source Attribution</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Input Area -->
+                    <div class="border-t border-gray-200 px-6 py-4">
+                        <div class="flex gap-3">
+                            <input 
+                                type="text" 
+                                id="messageInput" 
+                                placeholder="Ask a question about your documents..."
+                                class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                onkeypress="handleKeyPress(event)"
+                            />
+                            <button 
+                                onclick="sendMessage()" 
+                                id="sendButton"
+                                class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium"
+                            >
+                                Send
+                            </button>
+                        </div>
+                        <div class="text-xs text-gray-400 mt-2">
+                            User ID: <span id="currentUserId" class="font-mono">demo-user</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Info Panel (1/3 width) -->
+            <div class="space-y-4">
+                
+                <!-- Stats Card -->
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">📊 System Stats</h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Documents:</span>
+                            <span class="font-semibold" id="docCount">0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Total Queries:</span>
+                            <span class="font-semibold" id="queryCount">0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Avg Response:</span>
+                            <span class="font-semibold" id="avgResponse">-</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Avg Similarity:</span>
+                            <span class="font-semibold" id="avgSimilarity">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Model Info Card -->
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-4">🤗 AI Models</h3>
+                    <div class="space-y-3 text-sm">
+                        <div>
+                            <div class="text-gray-600">Embeddings:</div>
+                            <div class="font-mono text-xs text-blue-600 break-all">BAAI/bge-small-en-v1.5</div>
+                            <div class="text-xs text-gray-400">384-dimensional vectors</div>
+                        </div>
+                        <div>
+                            <div class="text-gray-600">LLM:</div>
+                            <div class="font-mono text-xs text-purple-600 break-all">HuggingFaceH4/zephyr-7b-beta</div>
+                            <div class="text-xs text-gray-400">7B parameter model</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Help Card -->
+                <div class="bg-blue-50 rounded-lg p-6">
+                    <h3 class="text-sm font-semibold text-blue-900 mb-2">💡 Quick Tips</h3>
+                    <ul class="text-xs text-blue-700 space-y-1">
+                        <li>• Upload documents to build knowledge base</li>
+                        <li>• Ask specific questions for better results</li>
+                        <li>• Check sources to see which docs were used</li>
+                        <li>• Higher scores = better matches (0.7+)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Modal -->
+    <div id="uploadModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow-xl max-w-2xl w-full mx-4">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-xl font-semibold text-gray-900">📄 Upload Document</h3>
+            </div>
+            <div class="px-6 py-4">
+                <form onsubmit="uploadDocument(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Document Title *</label>
+                        <input 
+                            type="text" 
+                            id="docTitle" 
+                            required
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            placeholder="e.g., Introduction to Machine Learning"
+                        />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Content *</label>
+                        <textarea 
+                            id="docContent" 
+                            required
+                            rows="8"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            placeholder="Paste your document content here..."
+                        ></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Source (optional)</label>
+                        <input 
+                            type="text" 
+                            id="docSource"
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            placeholder="e.g., educational, blog, research"
+                        />
+                    </div>
+                    <div class="flex justify-end gap-3 mt-6">
+                        <button 
+                            type="button" 
+                            onclick="hideUploadModal()"
+                            class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition"
+                        >
+                            Cancel
+                        </button>
+                        <button 
+                            type="submit"
+                            class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+                        >
+                            Upload & Process
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed bottom-6 right-6 bg-white rounded-lg shadow-xl p-4 max-w-sm z-50">
+        <div class="flex items-center gap-3">
+            <div id="toastIcon" class="text-2xl"></div>
+            <div>
+                <div id="toastTitle" class="font-semibold text-gray-900"></div>
+                <div id="toastMessage" class="text-sm text-gray-600"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
+

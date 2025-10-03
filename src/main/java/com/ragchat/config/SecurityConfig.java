@@ -47,6 +47,9 @@ public class SecurityConfig {
                     .permitAll()
                     .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html")
                     .permitAll()
+                    // Static resources (frontend)
+                    .requestMatchers("/", "/index.html", "/app.js", "/favicon.ico")
+                    .permitAll()
 
                     // All other endpoints require authentication
                     .anyRequest()
