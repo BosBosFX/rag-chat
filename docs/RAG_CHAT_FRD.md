@@ -57,6 +57,7 @@
 - [x] Phase 4.6: End-to-end testing ✅ **WORKING WITH FALLBACK**
 
 **Status:** Complete RAG flow WORKING! 🎉
+
 - ✅ Embedding: BAAI/bge-small-en-v1.5 (384D)
 - ✅ LLM: HuggingFaceH4/zephyr-7b-beta (with fallback for free tier)
 - ✅ POST /api/v1/chat endpoint fully operational
@@ -66,6 +67,7 @@
 - ⚠️ Fallback response implemented for HF free tier limitations
 
 **Test Results:**
+
 - Document upload: ✅ Working with embeddings
 - Vector search: ✅ Retrieves relevant chunks (0.73 similarity)
 - RAG chat: ✅ Complete flow operational
@@ -84,6 +86,7 @@
 - [x] 6.8: Git tag release (v1.0.0) ✅
 
 **Status:** All documentation complete! 📝
+
 - ✅ RAG_FLOW_EXPLANATION.md (8.1KB) - Complete RAG pipeline explained
 - ✅ HUGGINGFACE_SETUP.md (11KB) - Token setup & configuration guide
 - ✅ API_EXAMPLES.md (26KB) - RAG endpoints & examples added
@@ -894,7 +897,7 @@ public class SimilarChunkDTO {
 @Data
 public class HuggingFaceConfig {
     private String apiKey;
-    private String inferenceEndpoint = "https://api-inference.huggingface.co/models";
+    private String inferenceEndpoint = "https://router.huggingface.co/hf-inference/models";
     private String embeddingModel = "sentence-transformers/all-MiniLM-L6-v2";
     private String llmModel = "mistralai/Mistral-7B-Instruct-v0.1";
     private int embeddingDimension = 384;
@@ -1612,7 +1615,7 @@ public class RagConfig {
 # Hugging Face Configuration
 huggingface:
   api-key: ${HF_API_KEY}
-  inference-endpoint: https://api-inference.huggingface.co/models
+  inference-endpoint: https://router.huggingface.co/hf-inference/models
   embedding-model: sentence-transformers/all-MiniLM-L6-v2
   llm-model: mistralai/Mistral-7B-Instruct-v0.1
   embedding-dimension: 384

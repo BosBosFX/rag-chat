@@ -18,20 +18,20 @@ The RAG Chat system uses **TWO different HuggingFace models** that work together
 
 ## 📊 Quick Comparison
 
-| Aspect | Embedding Model | LLM Model |
-|--------|----------------|-----------|
-| **Full Name** | BAAI/bge-small-en-v1.5 | HuggingFaceH4/zephyr-7b-beta |
-| **Type** | Sentence Transformer | Large Language Model |
-| **Primary Purpose** | Convert text → numbers (vectors) | Generate human-like text |
-| **Input** | Any text (questions, documents) | Prompt with context |
-| **Output** | 384 numbers (vector array) | Natural language text |
-| **Used For** | **Semantic Search** | **Text Generation** |
-| **When Called** | Document upload + Every query | Chat response generation |
-| **Model Size** | ~100 MB (small) | ~14 GB (large) |
-| **Response Time** | 100-500ms (fast) | 500-2000ms (slower) |
-| **Free Tier** | ✅ **WORKS!** | ❌ Limited (returns 404) |
-| **Critical for RAG?** | ✅ **ABSOLUTELY REQUIRED** | ⚠️ Optional (can use fallback) |
-| **Cost on Pro** | Included | Included ($9/month) |
+| Aspect                | Embedding Model                  | LLM Model                      |
+| --------------------- | -------------------------------- | ------------------------------ |
+| **Full Name**         | BAAI/bge-small-en-v1.5           | HuggingFaceH4/zephyr-7b-beta   |
+| **Type**              | Sentence Transformer             | Large Language Model           |
+| **Primary Purpose**   | Convert text → numbers (vectors) | Generate human-like text       |
+| **Input**             | Any text (questions, documents)  | Prompt with context            |
+| **Output**            | 384 numbers (vector array)       | Natural language text          |
+| **Used For**          | **Semantic Search**              | **Text Generation**            |
+| **When Called**       | Document upload + Every query    | Chat response generation       |
+| **Model Size**        | ~100 MB (small)                  | ~14 GB (large)                 |
+| **Response Time**     | 100-500ms (fast)                 | 500-2000ms (slower)            |
+| **Free Tier**         | ✅ **WORKS!**                    | ❌ Limited (returns 404)       |
+| **Critical for RAG?** | ✅ **ABSOLUTELY REQUIRED**       | ⚠️ Optional (can use fallback) |
+| **Cost on Pro**       | Included                         | Included ($9/month)            |
 
 ---
 
@@ -44,11 +44,13 @@ Converts text into a **384-dimensional vector** (array of numbers) that represen
 ### Concrete Example
 
 **Input:**
+
 ```
 "Machine learning enables computers to learn from data without explicit programming"
 ```
 
 **Embedding Model Processing:**
+
 ```
 BAAI/bge-small-en-v1.5 processes text
          ↓
@@ -57,6 +59,7 @@ Analyzes semantic meaning
 ```
 
 **Output:**
+
 ```javascript
 [0.123, -0.456, 0.789, -0.234, 0.567, ..., 0.321]
 // 384 numbers total
@@ -68,25 +71,25 @@ Analyzes semantic meaning
 
 ```
 User uploads document:
-"Machine learning is a subset of artificial intelligence that 
-enables computers to learn from data and improve from experience 
+"Machine learning is a subset of artificial intelligence that
+enables computers to learn from data and improve from experience
 without being explicitly programmed."
 
          ↓ ChunkingService
-         
+
 3 chunks created:
   Chunk 1: "Machine learning is a subset of artificial..."
-  Chunk 2: "...enables computers to learn from data..."  
+  Chunk 2: "...enables computers to learn from data..."
   Chunk 3: "...improve from experience without programming."
 
          ↓ FOR EACH CHUNK
-         
+
 Chunk 1 → EMBEDDING MODEL → [0.8, 0.2, 0.5, ...] (384 numbers)
 Chunk 2 → EMBEDDING MODEL → [0.7, 0.3, 0.4, ...] (384 numbers)
 Chunk 3 → EMBEDDING MODEL → [0.6, 0.4, 0.6, ...] (384 numbers)
 
          ↓
-         
+
 Stored in PostgreSQL:
 document_chunks table, embedding column (vector type)
 ```
@@ -97,11 +100,11 @@ document_chunks table, embedding column (vector type)
 User asks: "What is machine learning?"
 
          ↓ EMBEDDING MODEL
-         
+
 Query Vector: [0.85, 0.15, 0.48, ...] (384 numbers)
 
          ↓ pgvector Search
-         
+
 Compare query vector with ALL document vectors:
 
 Document Chunk 1: [0.8, 0.2, 0.5, ...]  → Similarity: 0.89 (89%)
@@ -109,7 +112,7 @@ Document Chunk 2: [0.3, 0.7, 0.1, ...]  → Similarity: 0.45 (45%)
 Document Chunk 3: [0.1, 0.9, 0.8, ...]  → Similarity: 0.32 (32%)
 
          ↓
-         
+
 Return top 3 matches:
 1. Chunk 1 (89% match) ⭐⭐⭐⭐⭐
 2. Chunk 2 (45% match) ⭐⭐
@@ -132,6 +135,7 @@ The closer the vectors, the more similar the meaning!
 ```
 
 **In PostgreSQL with pgvector:**
+
 ```sql
 -- <=> operator calculates cosine distance
 SELECT 1 - (embedding <=> '[0.8, 0.2, 0.5, ...]'::vector) AS similarity
@@ -147,16 +151,16 @@ LIMIT 3;
 ```java
 @Service
 public class EmbeddingServiceImpl implements EmbeddingService {
-    
+
     @Override
     public float[] embed(String text) {
         // Call HuggingFace API
         Request request = new Request.Builder()
-            .url("https://api-inference.huggingface.co/models/BAAI/bge-small-en-v1.5")
+            .url("https://router.huggingface.co/hf-inference/models/BAAI/bge-small-en-v1.5")
             .addHeader("Authorization", "Bearer " + apiKey)
             .post(RequestBody.create(json, JSON))
             .build();
-            
+
         // Returns: float[384] array
         // Example: [0.123, -0.456, 0.789, ...]
         return parseEmbeddingResponse(response);
@@ -167,6 +171,7 @@ public class EmbeddingServiceImpl implements EmbeddingService {
 **When It's Called:**
 
 1. **Document Upload:**
+
 ```java
 // For each chunk
 float[] embedding = embeddingService.embed(chunkText);
@@ -174,13 +179,14 @@ chunk.setEmbedding(embedding);  // Store in database
 ```
 
 2. **User Query:**
+
 ```java
 // Embed the question
 float[] queryEmbedding = embeddingService.embed("What is ML?");
 
 // Search database
 List<Chunk> results = chunkRepository.findTopKSimilarChunks(
-    embeddingToString(queryEmbedding), 
+    embeddingToString(queryEmbedding),
     topK
 );
 ```
@@ -194,7 +200,7 @@ List<Chunk> results = chunkRepository.findTopKSimilarChunks(
 ✅ **Fast** - 100-500ms per embedding  
 ✅ **Efficient** - 384 dimensions (vs 768 for larger models)  
 ✅ **English Optimized** - Best for English text  
-✅ **Popular** - Well-maintained, widely used  
+✅ **Popular** - Well-maintained, widely used
 
 ---
 
@@ -207,14 +213,15 @@ Generates **natural language text** based on a prompt. It's the "brain" that wri
 ### Concrete Example
 
 **Input (Prompt):**
+
 ```
-You are a helpful AI assistant. Answer the user's question based on 
+You are a helpful AI assistant. Answer the user's question based on
 the following context from the knowledge base.
 
 Context from knowledge base:
-Machine learning is a subset of artificial intelligence that enables 
-computers to learn from data and improve from experience without being 
-explicitly programmed. ML algorithms build models based on sample data 
+Machine learning is a subset of artificial intelligence that enables
+computers to learn from data and improve from experience without being
+explicitly programmed. ML algorithms build models based on sample data
 to make predictions and decisions.
 
 User Question: What is machine learning?
@@ -223,6 +230,7 @@ Answer based on the context above:
 ```
 
 **LLM Model Processing:**
+
 ```
 HuggingFaceH4/zephyr-7b-beta analyzes prompt
          ↓
@@ -233,12 +241,13 @@ Generates natural response
 ```
 
 **Output:**
+
 ```
-"Machine learning is a branch of artificial intelligence that enables 
-computers to learn from data without being explicitly programmed. Unlike 
-traditional programming where rules are manually coded, ML algorithms 
-build models based on sample data (training data) to make predictions 
-and decisions. The system improves its performance over time through 
+"Machine learning is a branch of artificial intelligence that enables
+computers to learn from data without being explicitly programmed. Unlike
+traditional programming where rules are manually coded, ML algorithms
+build models based on sample data (training data) to make predictions
+and decisions. The system improves its performance over time through
 experience and pattern recognition in datasets."
 ```
 
@@ -254,23 +263,23 @@ RAG Retrieved These Chunks:
 3. "ML systems improve through experience..."
 
          ↓ Build Prompt
-         
+
 Prompt:
 "Context: [chunks above]
  Question: What is machine learning?
  Answer:"
 
          ↓ LLM MODEL
-         
+
 Natural Language Response:
-"Machine learning is a branch of artificial intelligence that 
-enables computers to learn from data without being explicitly 
-programmed. It uses algorithms to identify patterns in data 
-and improve performance over time through experience and 
+"Machine learning is a branch of artificial intelligence that
+enables computers to learn from data without being explicitly
+programmed. It uses algorithms to identify patterns in data
+and improve performance over time through experience and
 training on sample datasets."
 
          ↓
-         
+
 Return to user with sources
 ```
 
@@ -281,7 +290,7 @@ Return to user with sources
 ```java
 @Service
 public class HuggingFaceServiceImpl implements HuggingFaceService {
-    
+
     @Override
     public String generateResponse(String prompt) {
         // Build request
@@ -292,14 +301,14 @@ public class HuggingFaceServiceImpl implements HuggingFaceService {
             "temperature", 0.7,
             "return_full_text", false
         ));
-        
+
         // Call HuggingFace API
         Request request = new Request.Builder()
-            .url("https://api-inference.huggingface.co/models/HuggingFaceH4/zephyr-7b-beta")
+            .url("https://router.huggingface.co/hf-inference/models/HuggingFaceH4/zephyr-7b-beta")
             .addHeader("Authorization", "Bearer " + apiKey)
             .post(RequestBody.create(json, JSON))
             .build();
-            
+
         // Returns: Natural language text
         // Example: "Machine learning is a branch of AI..."
         return parseLlmResponse(response);
@@ -333,22 +342,22 @@ storeAssistantMessage(sessionId, userId, aiResponse, sources);
 ```java
 try {
     Response response = httpClient.newCall(request).execute();
-    
+
     if (response.code() == 404) {
         // Free tier limitation!
         log.warn("HuggingFace model not available (404). Using fallback.");
-        
-        return "Based on the provided context: " 
-            + prompt.substring(0, 200) 
+
+        return "Based on the provided context: "
+            + prompt.substring(0, 200)
             + "... [AI model unavailable on free tier - this is a "
             + "demonstration response showing RAG retrieval works. "
             + "For full AI responses, use a paid HuggingFace tier "
             + "or local LLM]";
     }
-    
+
     // If successful, return real AI response
     return parseLlmResponse(response.body().string());
-    
+
 } catch (IOException e) {
     throw new RuntimeException("Failed to generate response", e);
 }
@@ -364,9 +373,10 @@ try {
 ✅ **Reasonable Size** - 7B parameters (not too large)  
 ✅ **Fast** - ~500ms response time on Pro tier  
 ✅ **Well-Documented** - Popular, well-tested  
-⚠️ **Requires Pro** - $9/month for instant inference  
+⚠️ **Requires Pro** - $9/month for instant inference
 
 **Alternative LLMs:**
+
 - `mistralai/Mistral-7B-Instruct-v0.1` - Similar quality
 - `google/flan-t5-xl` - Smaller, might work on free tier
 - OpenAI GPT-4 - Best quality but requires different API
@@ -384,7 +394,7 @@ try {
 
 PHASE 1: DOCUMENT UPLOAD
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-Document: "Machine learning is a subset of AI that enables 
+Document: "Machine learning is a subset of AI that enables
            computers to learn from data..."
          ↓
 ChunkingService: Split into 3 chunks
@@ -428,9 +438,9 @@ Build Prompt:
 [LLM MODEL] ← DIFFERENT MODEL!
          ↓
 Natural Language Response:
-  "Machine learning is a branch of artificial intelligence 
-   that enables computers to learn from data without being 
-   explicitly programmed. It uses algorithms to identify 
+  "Machine learning is a branch of artificial intelligence
+   that enables computers to learn from data without being
+   explicitly programmed. It uses algorithms to identify
    patterns and improve performance over time."
          ↓
 Return to user with source attribution
@@ -459,10 +469,11 @@ Result: You get a search engine, not a conversational AI
 ```
 
 **Example Response:**
+
 ```json
 {
   "sources": [
-    {"title": "ML Intro", "snippet": "Machine learning is...", "score": 0.89}
+    { "title": "ML Intro", "snippet": "Machine learning is...", "score": 0.89 }
   ],
   "response": "[Raw retrieved text, not a natural answer]"
 }
@@ -488,6 +499,7 @@ Result: You get ChatGPT, but it doesn't know YOUR data
 ```
 
 **Example:**
+
 ```
 User: "What is in our product documentation?"
 LLM:  "I don't have access to your documentation."
@@ -509,12 +521,11 @@ Result: ChatGPT that knows YOUR documents! 🎯
 ```
 
 **Example Response:**
+
 ```json
 {
   "response": "Machine learning is a branch of AI that enables...",
-  "sources": [
-    {"title": "Your ML Doc", "score": 0.89, "snippet": "ML is..."}
-  ],
+  "sources": [{ "title": "Your ML Doc", "score": 0.89, "snippet": "ML is..." }],
   "retrievalMetadata": {
     "chunksRetrieved": 3,
     "averageScore": 0.82
@@ -533,11 +544,13 @@ Result: ChatGPT that knows YOUR documents! 🎯
 **The embedding model is trained to:**
 
 1. **Understand Semantics:**
+
    - "ML" and "Machine Learning" → Similar vectors
-   - "Dog" and "Cat" → Somewhat similar vectors  
+   - "Dog" and "Cat" → Somewhat similar vectors
    - "Dog" and "Car" → Very different vectors
 
 2. **Capture Context:**
+
    - "Apple (fruit)" → Different vector than "Apple (company)"
    - "Bank (financial)" → Different than "Bank (river)"
 
@@ -547,6 +560,7 @@ Result: ChatGPT that knows YOUR documents! 🎯
    - Returns vectors that cluster by topic
 
 **Example:**
+
 ```
 Texts:                          Vectors (simplified):
 "Machine Learning"         →    [0.9, 0.1, 0.2]
@@ -565,11 +579,13 @@ ML ↔ Cook: 0.15 (not similar at all)
 **The LLM model is trained to:**
 
 1. **Read Context:**
+
    - Understand the provided chunks
    - Extract key information
    - Identify relationships
 
 2. **Understand Question:**
+
    - Parse user's intent
    - Determine what information is needed
    - Match question to context
@@ -581,6 +597,7 @@ ML ↔ Cook: 0.15 (not similar at all)
    - Admit if context doesn't have answer
 
 **Example Process:**
+
 ```
 Input: "Context: [3 chunks about ML] Question: What is ML?"
 
@@ -591,9 +608,9 @@ LLM Internal Processing:
 4. Generate → Write clear, coherent answer
 5. Ground → Ensure answer matches context
 
-Output: "Machine learning is a branch of AI that enables 
-         computers to learn from data. Unlike traditional 
-         programming, ML algorithms build models from 
+Output: "Machine learning is a branch of AI that enables
+         computers to learn from data. Unlike traditional
+         programming, ML algorithms build models from
          examples to make predictions..."
 ```
 
@@ -604,6 +621,7 @@ Output: "Machine learning is a branch of AI that enables
 ### API Calls Per RAG Query
 
 **Upload Document (100 words = 1 chunk):**
+
 ```
 1 document = 1 chunk
          ↓
@@ -613,6 +631,7 @@ Cost: FREE ✅
 ```
 
 **RAG Chat Query:**
+
 ```
 User: "What is ML?"
          ↓
@@ -628,23 +647,27 @@ Total: 2 successful calls + 1 failed call
 ### Free Tier Limitations
 
 **What Works:**
+
 - ✅ Embedding API (unlimited, works perfectly)
 - ✅ Small models (GPT-2, DistilBERT)
 - ✅ Document processing
 - ✅ Vector search
 
 **What Doesn't Work:**
+
 - ❌ Large LLMs (Mistral-7B, Zephyr-7B)
 - ❌ Instant inference for 7B+ models
 - ❌ Models return 404 if not pre-loaded
 
 **Rate Limits:**
+
 - ~30 requests/hour per model
 - ~1000 requests/month total
 
 ### Pro Tier Benefits ($9/month)
 
 **What Changes:**
+
 - ✅ All models available (including Zephyr-7B)
 - ✅ Instant inference (no 404 errors)
 - ✅ 1000 requests/minute (vs 30/hour)
@@ -652,6 +675,7 @@ Total: 2 successful calls + 1 failed call
 - ✅ Pre-loaded models (no cold starts)
 
 **For Our RAG System:**
+
 - Embedding API: Still works (already works on free)
 - **LLM API: NOW WORKS!** ← This is what you're paying for
 
@@ -665,10 +689,10 @@ Total: 2 successful calls + 1 failed call
 environment:
   # Embedding Model (for search) - WORKS ON FREE TIER ✅
   HF_EMBEDDING_MODEL: BAAI/bge-small-en-v1.5
-  
+
   # LLM Model (for generation) - NEEDS PRO TIER ⚠️
   HF_LLM_MODEL: HuggingFaceH4/zephyr-7b-beta
-  
+
   # Your API token
   HF_API_KEY: ${HF_API_KEY}
 ```
@@ -676,6 +700,7 @@ environment:
 ### What's Working Right Now
 
 **With Free Tier:**
+
 ```
 ✅ Document upload with embeddings
 ✅ Vector search (82%+ accuracy)
@@ -685,6 +710,7 @@ environment:
 ```
 
 **With Pro Tier ($9):**
+
 ```
 ✅ Everything above
 ✅ PLUS: Natural AI-generated responses
@@ -693,6 +719,7 @@ environment:
 ### Code Flow
 
 **1. Document Upload:**
+
 ```java
 // ChunkingService creates chunks
 List<TextChunk> chunks = chunkingService.chunkText(document);
@@ -701,13 +728,14 @@ List<TextChunk> chunks = chunkingService.chunkText(document);
 for (TextChunk chunk : chunks) {
     float[] embedding = embeddingService.embed(chunk.getText());
     // Uses: BAAI/bge-small-en-v1.5
-    
+
     documentChunk.setEmbedding(embedding);
     chunkRepository.save(documentChunk);
 }
 ```
 
 **2. RAG Query:**
+
 ```java
 // RagService.processQuery()
 
@@ -741,13 +769,13 @@ return ChatResponse.builder()
 
 ### For Development/Testing:
 
-| Goal | Embedding Only | Both Models |
-|------|---------------|-------------|
-| Test vector search | ✅ Yes | ✅ Yes |
-| Test document upload | ✅ Yes | ✅ Yes |
-| Test retrieval | ✅ Yes | ✅ Yes |
-| Demo to developers | ✅ OK | ✅ Better |
-| **Demo to clients** | ⚠️ Needs explanation | ✅ **Professional** |
+| Goal                 | Embedding Only       | Both Models         |
+| -------------------- | -------------------- | ------------------- |
+| Test vector search   | ✅ Yes               | ✅ Yes              |
+| Test document upload | ✅ Yes               | ✅ Yes              |
+| Test retrieval       | ✅ Yes               | ✅ Yes              |
+| Demo to developers   | ✅ OK                | ✅ Better           |
+| **Demo to clients**  | ⚠️ Needs explanation | ✅ **Professional** |
 
 **Recommendation:** Use embedding only for dev, both for client demos
 
@@ -755,12 +783,12 @@ return ChatResponse.builder()
 
 ### For Production:
 
-| Use Case | Embedding Only | Both Models |
-|----------|---------------|-------------|
-| Search-only system | ✅ Sufficient | Overkill |
-| Q&A Chatbot | ❌ Incomplete | ✅ **Required** |
-| Customer support | ❌ Incomplete | ✅ **Required** |
-| Knowledge base | ⚠️ Partial | ✅ **Full experience** |
+| Use Case           | Embedding Only | Both Models            |
+| ------------------ | -------------- | ---------------------- |
+| Search-only system | ✅ Sufficient  | Overkill               |
+| Q&A Chatbot        | ❌ Incomplete  | ✅ **Required**        |
+| Customer support   | ❌ Incomplete  | ✅ **Required**        |
+| Knowledge base     | ⚠️ Partial     | ✅ **Full experience** |
 
 **Recommendation:** Both models required for production RAG
 
@@ -771,15 +799,18 @@ return ChatResponse.builder()
 ### Option 1: OpenAI GPT-4
 
 **Pros:**
+
 - ✅ Best quality responses
 - ✅ Reliable, fast
 - ✅ No free tier limitations
 
 **Cons:**
+
 - ❌ Requires different API integration
 - ❌ Pay per token (~$0.01-0.03 per 1K tokens)
 
 **Code Change Required:**
+
 ```java
 // Create new service: OpenAIService
 // Implement HuggingFaceService interface
@@ -791,16 +822,19 @@ return ChatResponse.builder()
 ### Option 2: Local LLM (Ollama)
 
 **Pros:**
+
 - ✅ Free (no API costs)
 - ✅ Fast (if you have GPU)
 - ✅ Private (data stays local)
 
 **Cons:**
+
 - ❌ Requires GPU server
 - ❌ Setup complexity
 - ❌ Maintenance burden
 
 **Setup:**
+
 ```bash
 # Install Ollama
 curl https://ollama.ai/install.sh | sh
@@ -817,11 +851,13 @@ ollama pull mistral
 ### Option 3: Anthropic Claude
 
 **Pros:**
+
 - ✅ High quality
 - ✅ Good for long context
 - ✅ Reliable API
 
 **Cons:**
+
 - ❌ Requires different API integration
 - ❌ Pay per token (~$0.008-0.024 per 1K tokens)
 
@@ -834,12 +870,14 @@ ollama pull mistral
 ### For Your Current Demo:
 
 **Keep current setup:**
+
 ```yaml
-HF_EMBEDDING_MODEL: BAAI/bge-small-en-v1.5  # ✅ Works on free tier
-HF_LLM_MODEL: HuggingFaceH4/zephyr-7b-beta  # ⚠️ Fallback on free tier
+HF_EMBEDDING_MODEL: BAAI/bge-small-en-v1.5 # ✅ Works on free tier
+HF_LLM_MODEL: HuggingFaceH4/zephyr-7b-beta # ⚠️ Fallback on free tier
 ```
 
 **Demo Script:**
+
 1. Show document upload → "Embeddings generated" ✅
 2. Ask question → "Vector search finds relevant docs" ✅
 3. Point to sources → "See 89% similarity match!" ✅
@@ -852,16 +890,19 @@ HF_LLM_MODEL: HuggingFaceH4/zephyr-7b-beta  # ⚠️ Fallback on free tier
 ### For Production (After Client Approval):
 
 **Option A: Upgrade to HuggingFace Pro** ($9/month)
+
 - Easiest, no code changes
 - Both models work instantly
 - **Recommended!** ⭐
 
 **Option B: Keep Embedding + Add OpenAI** (~$10-50/month usage)
+
 - Better quality responses
 - Requires code change
 - Variable cost based on usage
 
 **Option C: Keep Embedding + Use Local LLM** ($0/month)
+
 - Free ongoing cost
 - Requires GPU server (~$500-2000 one-time)
 - More maintenance
@@ -871,23 +912,27 @@ HF_LLM_MODEL: HuggingFaceH4/zephyr-7b-beta  # ⚠️ Fallback on free tier
 ## 🎓 Key Takeaways
 
 1. **Embedding Model = Search Engine** 🔍
+
    - Converts text to searchable vectors
    - Finds relevant documents
    - Powers the "Retrieval" in RAG
    - **REQUIRED** - Can't skip!
 
 2. **LLM Model = Natural Language Writer** ✍️
+
    - Generates human-like text
    - Synthesizes information
    - Powers the "Generation" in RAG
    - **Optional** - Can use fallback
 
 3. **Together = Complete RAG** 🤝
+
    - Search finds the right information
    - LLM presents it naturally
    - Best user experience
 
 4. **Free Tier Limitation:**
+
    - Embedding: ✅ Works perfectly
    - LLM: ⚠️ Fallback only
    - **80% of RAG value still delivered!**
@@ -921,4 +966,3 @@ HF_LLM_MODEL: HuggingFaceH4/zephyr-7b-beta  # ⚠️ Fallback on free tier
 **Questions?** See [HUGGINGFACE_SETUP.md](./HUGGINGFACE_SETUP.md) for troubleshooting and alternatives.
 
 **Built with ❤️ for efficient, accurate, and transparent AI systems**
-

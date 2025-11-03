@@ -585,10 +585,10 @@ services:
   app:
     environment:
       # HuggingFace API Configuration
-      HF_API_KEY: ${HF_API_KEY}  # Required! Get from huggingface.co
+      HF_API_KEY: ${HF_API_KEY} # Required! Get from huggingface.co
       HF_EMBEDDING_MODEL: ${HF_EMBEDDING_MODEL:-BAAI/bge-small-en-v1.5}
       HF_LLM_MODEL: ${HF_LLM_MODEL:-HuggingFaceH4/zephyr-7b-beta}
-      
+
       # RAG System Configuration
       RAG_CHUNK_SIZE: ${RAG_CHUNK_SIZE:-500}
       RAG_CHUNK_OVERLAP: ${RAG_CHUNK_OVERLAP:-50}
@@ -599,6 +599,7 @@ services:
 ### Quick Setup
 
 1. **Get HuggingFace Token:**
+
    ```bash
    # Visit: https://huggingface.co/settings/tokens
    # Create token with "Inference API" permission
@@ -606,6 +607,7 @@ services:
    ```
 
 2. **Set Environment Variable:**
+
    ```bash
    export HF_API_KEY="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"
    ```
@@ -617,66 +619,74 @@ services:
 
 ### Configuration Reference
 
-| Variable | Default | Description |
-|----------|---------|-------------|
-| **HF_API_KEY** | **(required)** | Your HuggingFace API token |
-| **HF_EMBEDDING_MODEL** | BAAI/bge-small-en-v1.5 | Model for text embeddings (384-dim) |
-| **HF_LLM_MODEL** | HuggingFaceH4/zephyr-7b-beta | Model for text generation (7B params) |
-| **RAG_CHUNK_SIZE** | 500 | Characters per document chunk |
-| **RAG_CHUNK_OVERLAP** | 50 | Overlap between chunks (for context) |
-| **RAG_TOP_K_RESULTS** | 3 | Number of chunks to retrieve |
-| **RAG_SIMILARITY_THRESHOLD** | 0.7 | Minimum similarity score (0.0-1.0) |
+| Variable                     | Default                      | Description                           |
+| ---------------------------- | ---------------------------- | ------------------------------------- |
+| **HF_API_KEY**               | **(required)**               | Your HuggingFace API token            |
+| **HF_EMBEDDING_MODEL**       | BAAI/bge-small-en-v1.5       | Model for text embeddings (384-dim)   |
+| **HF_LLM_MODEL**             | HuggingFaceH4/zephyr-7b-beta | Model for text generation (7B params) |
+| **RAG_CHUNK_SIZE**           | 500                          | Characters per document chunk         |
+| **RAG_CHUNK_OVERLAP**        | 50                           | Overlap between chunks (for context)  |
+| **RAG_TOP_K_RESULTS**        | 3                            | Number of chunks to retrieve          |
+| **RAG_SIMILARITY_THRESHOLD** | 0.7                          | Minimum similarity score (0.0-1.0)    |
 
 ### Model Options
 
 #### Embedding Models (Free Tier ✅):
 
-| Model | Dimensions | Speed | Recommended |
-|-------|------------|-------|-------------|
-| **BAAI/bge-small-en-v1.5** | 384 | Fast | ✅ Yes |
-| sentence-transformers/all-MiniLM-L6-v2 | 384 | Fast | OK |
-| sentence-transformers/all-mpnet-base-v2 | 768 | Slower | Better accuracy |
+| Model                                   | Dimensions | Speed  | Recommended     |
+| --------------------------------------- | ---------- | ------ | --------------- |
+| **BAAI/bge-small-en-v1.5**              | 384        | Fast   | ✅ Yes          |
+| sentence-transformers/all-MiniLM-L6-v2  | 384        | Fast   | OK              |
+| sentence-transformers/all-mpnet-base-v2 | 768        | Slower | Better accuracy |
 
 #### LLM Models (Pro Tier 💰):
 
-| Model | Size | Speed | Recommended |
-|-------|------|-------|-------------|
-| **HuggingFaceH4/zephyr-7b-beta** | 7B | Fast | ✅ Yes |
-| mistralai/Mistral-7B-Instruct-v0.1 | 7B | Fast | Good |
-| google/flan-t5-xl | 3B | Faster | OK |
+| Model                              | Size | Speed  | Recommended |
+| ---------------------------------- | ---- | ------ | ----------- |
+| **HuggingFaceH4/zephyr-7b-beta**   | 7B   | Fast   | ✅ Yes      |
+| mistralai/Mistral-7B-Instruct-v0.1 | 7B   | Fast   | Good        |
+| google/flan-t5-xl                  | 3B   | Faster | OK          |
 
 **Note:** Large LLMs require HuggingFace Pro ($9/month) for instant inference. Free tier will return fallback responses.
 
 ### Tuning RAG Parameters
 
 #### Chunk Size:
+
 ```yaml
-RAG_CHUNK_SIZE: 500  # Default
+RAG_CHUNK_SIZE: 500 # Default
 ```
+
 - **Smaller (200-300):** Better precision, more chunks
 - **Larger (800-1000):** More context, fewer chunks
 - **Recommendation:** 500 for general use, 300 for FAQs
 
 #### Chunk Overlap:
+
 ```yaml
-RAG_CHUNK_OVERLAP: 50  # Default
+RAG_CHUNK_OVERLAP: 50 # Default
 ```
+
 - **Smaller (20-30):** Less redundancy
 - **Larger (100-150):** Better context continuity
 - **Recommendation:** 10% of chunk size
 
 #### Top-K Results:
+
 ```yaml
-RAG_TOP_K_RESULTS: 3  # Default
+RAG_TOP_K_RESULTS: 3 # Default
 ```
+
 - **Fewer (1-2):** Faster, more focused
 - **More (5-10):** More context, slower
 - **Recommendation:** 3-5 for most use cases
 
 #### Similarity Threshold:
+
 ```yaml
-RAG_SIMILARITY_THRESHOLD: 0.7  # Default
+RAG_SIMILARITY_THRESHOLD: 0.7 # Default
 ```
+
 - **Higher (0.8-0.9):** Only very relevant docs
 - **Lower (0.5-0.6):** More results, less precise
 - **Recommendation:** 0.7 for balanced results
@@ -684,6 +694,7 @@ RAG_SIMILARITY_THRESHOLD: 0.7  # Default
 ### Troubleshooting
 
 **Issue:** Services fail to start
+
 ```bash
 # Check logs
 docker-compose logs app | grep "HuggingFace"
@@ -695,9 +706,10 @@ docker-compose logs app | grep "HuggingFace"
 ```
 
 **Issue:** Embeddings fail (500 error)
+
 ```bash
 # Test HF API directly
-curl -X POST "https://api-inference.huggingface.co/models/BAAI/bge-small-en-v1.5" \
+curl -X POST "https://router.huggingface.co/hf-inference/models/BAAI/bge-small-en-v1.5" \
   -H "Authorization: Bearer $HF_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"inputs": "test"}'
@@ -706,6 +718,7 @@ curl -X POST "https://api-inference.huggingface.co/models/BAAI/bge-small-en-v1.5
 ```
 
 **Issue:** Fallback responses
+
 - ✅ This is expected on free tier!
 - ✅ Check `sources` array - RAG still works
 - ⚠️ Upgrade to Pro for full LLM responses
@@ -713,7 +726,7 @@ curl -X POST "https://api-inference.huggingface.co/models/BAAI/bge-small-en-v1.5
 ### Complete docker-compose.yml Example
 
 ```yaml
-version: '3.8'
+version: "3.8"
 
 services:
   postgres:
@@ -742,15 +755,15 @@ services:
       DB_NAME: ragchat
       DB_USERNAME: postgres
       DB_PASSWORD: postgres
-      
+
       # API Keys
       API_KEY_1: dev-frontend-key-12345
-      
+
       # HuggingFace (RAG)
       HF_API_KEY: ${HF_API_KEY}
       HF_EMBEDDING_MODEL: BAAI/bge-small-en-v1.5
       HF_LLM_MODEL: HuggingFaceH4/zephyr-7b-beta
-      
+
       # RAG Configuration
       RAG_CHUNK_SIZE: 500
       RAG_CHUNK_OVERLAP: 50
@@ -781,6 +794,7 @@ docker-compose logs app | grep "initialized"
 ```
 
 **Expected output:**
+
 ```
 EmbeddingService initialized with model: BAAI/bge-small-en-v1.5 (384D)
 HuggingFaceService initialized with LLM model: HuggingFaceH4/zephyr-7b-beta
@@ -800,11 +814,11 @@ The docker-compose includes a complete monitoring stack for log aggregation and 
 
 ### Services Included:
 
-| Service | Image | Port | Purpose |
-|---------|-------|------|---------|
-| **Loki** | grafana/loki:2.9.0 | 3100 | Log aggregation and storage |
-| **Promtail** | grafana/promtail:2.9.0 | - | Log collection from Docker |
-| **Grafana** | grafana/grafana:10.1.0 | 3000 | Log visualization dashboard |
+| Service      | Image                  | Port | Purpose                     |
+| ------------ | ---------------------- | ---- | --------------------------- |
+| **Loki**     | grafana/loki:2.9.0     | 3100 | Log aggregation and storage |
+| **Promtail** | grafana/promtail:2.9.0 | -    | Log collection from Docker  |
+| **Grafana**  | grafana/grafana:10.1.0 | 3000 | Log visualization dashboard |
 
 ### Quick Access:
 
@@ -824,11 +838,13 @@ Default Login:     admin / admin
 ### Configuration Files:
 
 **loki-config.yml** (root directory)
+
 - Storage configuration (filesystem)
 - Schema config with TSDB
 - Query cache settings
 
 **promtail-config.yml** (root directory)
+
 - Docker service discovery
 - Log pipeline with regex
 - MDC field extraction (traceId, userId, level)
@@ -855,14 +871,16 @@ Default Login:     admin / admin
 ### MDC (Mapped Diagnostic Context):
 
 Every log automatically includes:
+
 - **traceId:** Correlation ID to track request lifecycle
 - **userId:** User identification for audit trails
 
 **Example log:**
+
 ```
-2025-10-03 11:03:08.127 INFO c.ragchat.config.RequestLoggingFilter 
-  - Incoming request: POST /api/v1/chat from 172.18.0.1 
-  - traceId=fc9fe146-9548-4390-995d-dc1cb734be1c 
+2025-10-03 11:03:08.127 INFO c.ragchat.config.RequestLoggingFilter
+  - Incoming request: POST /api/v1/chat from 172.18.0.1
+  - traceId=fc9fe146-9548-4390-995d-dc1cb734be1c
   - userId=demo-user
 ```
 
@@ -879,6 +897,7 @@ See complete guide: **[docs/GRAFANA_SETUP.md](./GRAFANA_SETUP.md)**
 ### Troubleshooting:
 
 **No data in Grafana:**
+
 ```bash
 # Check services
 docker-compose ps loki promtail grafana
@@ -891,6 +910,7 @@ docker-compose restart loki promtail grafana
 ```
 
 **Can't login:**
+
 - Default: admin/admin
 - Reset: `docker-compose restart grafana`
 

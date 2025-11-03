@@ -19,13 +19,13 @@ public class HuggingFaceConfig {
   private String apiKey;
 
   /** Base URL for Hugging Face Inference API. */
-  private String inferenceEndpoint = "https://api-inference.huggingface.co/models";
+  private String inferenceEndpoint = "https://router.huggingface.co/hf-inference/models";
 
   /** Model name for text embeddings (384 dimensions). */
-  private String embeddingModel = "sentence-transformers/all-MiniLM-L6-v2";
+  private String embeddingModel = "BAAI/bge-small-en-v1.5";
 
   /** Model name for text generation (LLM). */
-  private String llmModel = "mistralai/Mistral-7B-Instruct-v0.1";
+  private String llmModel = "HuggingFaceH4/zephyr-7b-beta";
 
   /** Expected dimension of embedding vectors. */
   private int embeddingDimension = 384;

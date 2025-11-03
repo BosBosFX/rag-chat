@@ -30,8 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Implementation of RagService.
  *
- * <p>
- * Orchestrates the complete RAG pipeline from query to response.
+ * <p>Orchestrates the complete RAG pipeline from query to response.
  */
 @Service
 @RequiredArgsConstructor
@@ -61,7 +60,6 @@ public class RagServiceImpl implements RagService {
     log.debug("Using session: {}", sessionId);
 
     // Step 2: Store USER message
-    long userMessageStart = System.currentTimeMillis();
     MessageDTO userMessage = storeUserMessage(sessionId, request.getUserId(), request.getMessage());
     log.debug("Stored USER message: {}", userMessage.getId());
 
@@ -71,8 +69,9 @@ public class RagServiceImpl implements RagService {
     log.debug("Generated query embedding ({}D)", queryEmbedding.length);
 
     // Step 4: Vector search for similar chunks
-    List<Object[]> similarChunks = chunkRepository.findTopKSimilarChunks(
-        embeddingToString(queryEmbedding), ragConfig.getRetrieval().getTopKResults());
+    List<Object[]> similarChunks =
+        chunkRepository.findTopKSimilarChunks(
+            embeddingToString(queryEmbedding), ragConfig.getRetrieval().getTopKResults());
 
     log.debug("Retrieved {} similar chunks", similarChunks.size());
 
@@ -82,7 +81,6 @@ public class RagServiceImpl implements RagService {
     double totalScore = 0.0;
 
     for (Object[] chunk : similarChunks) {
-      UUID chunkId = (UUID) chunk[0];
       UUID documentId = (UUID) chunk[1];
       String chunkText = (String) chunk[2];
       Integer chunkIndex = (Integer) chunk[3];
@@ -123,7 +121,8 @@ public class RagServiceImpl implements RagService {
         retrievalTime);
 
     // Step 6: Fetch conversation history (last 10 messages)
-    List<MessageDTO> conversationHistory = fetchConversationHistory(sessionId, request.getUserId(), 10);
+    List<MessageDTO> conversationHistory =
+        fetchConversationHistory(sessionId, request.getUserId(), 10);
 
     log.debug("Fetched {} conversation history messages", conversationHistory.size());
 
@@ -141,28 +140,31 @@ public class RagServiceImpl implements RagService {
 
     // Step 8: Store ASSISTANT message with retrieved context
     Map<String, Object> retrievedContext = buildRetrievedContext(sources, averageScore);
-    MessageDTO assistantMessage = storeAssistantMessage(sessionId, request.getUserId(), aiResponse, retrievedContext);
+    MessageDTO assistantMessage =
+        storeAssistantMessage(sessionId, request.getUserId(), aiResponse, retrievedContext);
 
     log.debug("Stored ASSISTANT message: {}", assistantMessage.getId());
 
     // Step 9: Build response
     long totalTime = System.currentTimeMillis() - startTime;
 
-    RetrievalMetadata metadata = RetrievalMetadata.builder()
-        .chunksRetrieved(similarChunks.size())
-        .averageScore(averageScore)
-        .retrievalTimeMs(retrievalTime)
-        .generationTimeMs(generationTime)
-        .totalTimeMs(totalTime)
-        .build();
+    RetrievalMetadata metadata =
+        RetrievalMetadata.builder()
+            .chunksRetrieved(similarChunks.size())
+            .averageScore(averageScore)
+            .retrievalTimeMs(retrievalTime)
+            .generationTimeMs(generationTime)
+            .totalTimeMs(totalTime)
+            .build();
 
-    ChatResponse response = ChatResponse.builder()
-        .sessionId(sessionId)
-        .messageId(assistantMessage.getId())
-        .response(aiResponse)
-        .sources(ragConfig.getGeneration().isIncludeSources() ? sources : List.of())
-        .retrievalMetadata(metadata)
-        .build();
+    ChatResponse response =
+        ChatResponse.builder()
+            .sessionId(sessionId)
+            .messageId(assistantMessage.getId())
+            .response(aiResponse)
+            .sources(ragConfig.getGeneration().isIncludeSources() ? sources : List.of())
+            .retrievalMetadata(metadata)
+            .build();
 
     log.info(
         "RAG query processed with conversation memory: session={}, history={}, chunks={}, score={:.2f}, time={}ms",
@@ -185,7 +187,8 @@ public class RagServiceImpl implements RagService {
     if (request.getSessionId() != null) {
       // Try to get existing session
       try {
-        SessionDTO session = sessionService.getSessionById(request.getSessionId(), request.getUserId());
+        SessionDTO session =
+            sessionService.getSessionById(request.getSessionId(), request.getUserId());
         return session.getId();
       } catch (Exception e) {
         log.warn(
@@ -196,12 +199,13 @@ public class RagServiceImpl implements RagService {
     }
 
     // Create new session
-    String sessionName = request.getSessionName() != null
-        ? request.getSessionName()
-        : "Chat - " + new Date().toString();
+    String sessionName =
+        request.getSessionName() != null
+            ? request.getSessionName()
+            : "Chat - " + new Date().toString();
 
-    CreateSessionRequest sessionRequest = CreateSessionRequest.builder().userId(request.getUserId())
-        .sessionName(sessionName).build();
+    CreateSessionRequest sessionRequest =
+        CreateSessionRequest.builder().userId(request.getUserId()).sessionName(sessionName).build();
 
     SessionDTO newSession = sessionService.createSession(sessionRequest);
     log.debug("Created new session: {}", newSession.getId());
@@ -212,16 +216,17 @@ public class RagServiceImpl implements RagService {
    * Store USER message.
    *
    * @param sessionId the session ID.
-   * @param userId    the user ID.
-   * @param message   the message text.
+   * @param userId the user ID.
+   * @param message the message text.
    * @return the saved message DTO.
    */
   private MessageDTO storeUserMessage(UUID sessionId, String userId, String message) {
-    CreateMessageRequest messageRequest = CreateMessageRequest.builder()
-        .sender(MessageSender.USER)
-        .content(message)
-        .retrievedContext(null)
-        .build();
+    CreateMessageRequest messageRequest =
+        CreateMessageRequest.builder()
+            .sender(MessageSender.USER)
+            .content(message)
+            .retrievedContext(null)
+            .build();
 
     return messageService.createMessage(sessionId, userId, messageRequest);
   }
@@ -229,19 +234,20 @@ public class RagServiceImpl implements RagService {
   /**
    * Store ASSISTANT message with retrieved context.
    *
-   * @param sessionId        the session ID.
-   * @param userId           the user ID.
-   * @param response         the AI response text.
+   * @param sessionId the session ID.
+   * @param userId the user ID.
+   * @param response the AI response text.
    * @param retrievedContext the context metadata.
    * @return the saved message DTO.
    */
   private MessageDTO storeAssistantMessage(
       UUID sessionId, String userId, String response, Map<String, Object> retrievedContext) {
-    CreateMessageRequest messageRequest = CreateMessageRequest.builder()
-        .sender(MessageSender.ASSISTANT)
-        .content(response)
-        .retrievedContext(retrievedContext)
-        .build();
+    CreateMessageRequest messageRequest =
+        CreateMessageRequest.builder()
+            .sender(MessageSender.ASSISTANT)
+            .content(response)
+            .retrievedContext(retrievedContext)
+            .build();
 
     return messageService.createMessage(sessionId, userId, messageRequest);
   }
@@ -250,15 +256,16 @@ public class RagServiceImpl implements RagService {
    * Fetch recent conversation history from the session.
    *
    * @param sessionId the session ID.
-   * @param userId    the user ID.
-   * @param limit     max number of messages to fetch.
+   * @param userId the user ID.
+   * @param limit max number of messages to fetch.
    * @return list of recent messages (oldest first).
    */
   private List<MessageDTO> fetchConversationHistory(UUID sessionId, String userId, int limit) {
     try {
       // Fetch last N messages, ordered by creation time (oldest first)
-      Page<MessageDTO> historyPage = messageService.getMessageHistory(
-          sessionId, userId, PageRequest.of(0, limit, Sort.by("createdAt").ascending()));
+      Page<MessageDTO> historyPage =
+          messageService.getMessageHistory(
+              sessionId, userId, PageRequest.of(0, limit, Sort.by("createdAt").ascending()));
 
       List<MessageDTO> messages = historyPage.getContent();
       log.debug("Fetched {} messages from conversation history", messages.size());
@@ -273,8 +280,8 @@ public class RagServiceImpl implements RagService {
   /**
    * Build prompt for LLM with conversation history, context, and question.
    *
-   * @param context             the retrieved document context.
-   * @param question            the current user question.
+   * @param context the retrieved document context.
+   * @param question the current user question.
    * @param conversationHistory the previous messages in this session.
    * @return formatted prompt with full context.
    */
@@ -315,7 +322,7 @@ public class RagServiceImpl implements RagService {
   /**
    * Build retrieved context metadata for storage.
    *
-   * @param sources      the source references.
+   * @param sources the source references.
    * @param averageScore the average similarity score.
    * @return context metadata map.
    */
@@ -339,8 +346,7 @@ public class RagServiceImpl implements RagService {
   private String embeddingToString(float[] embedding) {
     StringBuilder sb = new StringBuilder("[");
     for (int i = 0; i < embedding.length; i++) {
-      if (i > 0)
-        sb.append(",");
+      if (i > 0) sb.append(",");
       sb.append(embedding[i]);
     }
     sb.append("]");
