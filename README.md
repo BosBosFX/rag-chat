@@ -93,7 +93,7 @@ This microservice is a **complete RAG system** with AI integration. Here's the f
 ### What This Service Does:
 
 - ✅ **Manages** knowledge base documents
-- ✅ **Chunks** large texts automatically  
+- ✅ **Chunks** large texts automatically
 - ✅ **Generates** vector embeddings (HuggingFace API)
 - ✅ **Performs** semantic vector search (pgvector)
 - ✅ **Generates** AI responses (HuggingFace LLM)
@@ -114,24 +114,24 @@ This microservice is a **complete RAG system** with AI integration. Here's the f
 
 ## 🛠️ Tech Stack
 
-| Component         | Technology              | Version           |
-| ----------------- | ----------------------- | ----------------- |
-| Language          | Java                    | 17 (LTS)          |
-| Framework         | Spring Boot             | 3.2.0             |
-| Database          | PostgreSQL              | 15+               |
-| **Vector Extension** | **pgvector**         | **0.1.4** 🆕      |
-| Migration         | Flyway                  | 9.22.3            |
-| ORM               | Spring Data JPA         | (Hibernate 6.3.1) |
-| Object Mapping    | MapStruct               | 1.5.5             |
-| **AI Framework**  | **LangChain4j**         | **0.27.1** 🆕     |
-| **Embedding API** | **HuggingFace**         | **BAAI/bge-small** 🆕 |
-| **LLM API**       | **HuggingFace**         | **Zephyr-7B** 🆕  |
-| HTTP Client       | OkHttp                  | 4.12.0 🆕         |
-| Rate Limiting     | Bucket4j                | 8.7.0             |
-| API Documentation | SpringDoc OpenAPI       | 2.2.0             |
-| **Log Monitoring** | **Grafana + Loki**     | **10.1.0 + 2.9.0** 🆕 |
-| Testing           | JUnit 5, Testcontainers | Latest            |
-| Build Tool        | Maven                   | 3.9+              |
+| Component            | Technology              | Version               |
+| -------------------- | ----------------------- | --------------------- |
+| Language             | Java                    | 17 (LTS)              |
+| Framework            | Spring Boot             | 3.2.0                 |
+| Database             | PostgreSQL              | 15+                   |
+| **Vector Extension** | **pgvector**            | **0.1.4** 🆕          |
+| Migration            | Flyway                  | 9.22.3                |
+| ORM                  | Spring Data JPA         | (Hibernate 6.3.1)     |
+| Object Mapping       | MapStruct               | 1.5.5                 |
+| **AI Framework**     | **LangChain4j**         | **0.27.1** 🆕         |
+| **Embedding API**    | **HuggingFace**         | **BAAI/bge-small** 🆕 |
+| **LLM API**          | **HuggingFace**         | **Zephyr-7B** 🆕      |
+| HTTP Client          | OkHttp                  | 4.12.0 🆕             |
+| Rate Limiting        | Bucket4j                | 8.7.0                 |
+| API Documentation    | SpringDoc OpenAPI       | 2.2.0                 |
+| **Log Monitoring**   | **Grafana + Loki**      | **10.1.0 + 2.9.0** 🆕 |
+| Testing              | JUnit 5, Testcontainers | Latest                |
+| Build Tool           | Maven                   | 3.9+                  |
 
 ## 📦 Prerequisites
 
@@ -275,19 +275,19 @@ Once the application is running, access the interactive API documentation at:
 
 #### RAG Chat (AI-Powered)
 
-| Method | Endpoint        | Description                               |
-| ------ | --------------- | ----------------------------------------- |
-| POST   | `/api/v1/chat`  | Send message with RAG (retrieval + AI)    |
+| Method | Endpoint       | Description                            |
+| ------ | -------------- | -------------------------------------- |
+| POST   | `/api/v1/chat` | Send message with RAG (retrieval + AI) |
 
 #### Document Management
 
-| Method | Endpoint                              | Description                        |
-| ------ | ------------------------------------- | ---------------------------------- |
-| POST   | `/api/v1/documents`                   | Upload and process document        |
-| GET    | `/api/v1/documents`                   | List documents (paginated)         |
-| GET    | `/api/v1/documents/{id}`              | Get document by ID                 |
-| GET    | `/api/v1/documents/{id}/chunks`       | Get document chunks with embeddings|
-| DELETE | `/api/v1/documents/{id}`              | Delete document                    |
+| Method | Endpoint                        | Description                         |
+| ------ | ------------------------------- | ----------------------------------- |
+| POST   | `/api/v1/documents`             | Upload and process document         |
+| GET    | `/api/v1/documents`             | List documents (paginated)          |
+| GET    | `/api/v1/documents/{id}`        | Get document by ID                  |
+| GET    | `/api/v1/documents/{id}/chunks` | Get document chunks with embeddings |
+| DELETE | `/api/v1/documents/{id}`        | Delete document                     |
 
 #### Health & Monitoring
 
@@ -585,26 +585,31 @@ The system includes **Grafana + Loki** for professional log monitoring and analy
 ### Query Examples
 
 **View all application logs:**
+
 ```
 {container="ragchat-app"}
 ```
 
 **Filter by trace ID (track entire request):**
+
 ```
 {container="ragchat-app"} |= "traceId=fc9fe146-9548-4390"
 ```
 
 **Filter by user:**
+
 ```
 {container="ragchat-app"} |= "userId=demo-user"
 ```
 
 **See only errors:**
+
 ```
 {container="ragchat-app"} |= "ERROR"
 ```
 
 **RAG operations only:**
+
 ```
 {container="ragchat-app"} |= "Processing RAG query"
 ```
@@ -697,13 +702,15 @@ DB_POOL_MIN_IDLE=5
 
 **Issue:** Free tier has limited LLM inference access  
 **Impact:** AI text generation may return fallback responses  
-**Workaround:** 
+**Workaround:**
+
 - ✅ RAG retrieval **still works** (check `sources` array in response!)
 - ✅ Vector search and source attribution fully operational
 - 💰 Upgrade to HuggingFace Pro ($9/month) for instant LLM responses
 - 🆓 Use local LLM (Ollama) as alternative
 
 **Example Fallback Response:**
+
 ```json
 {
   "response": "[AI model unavailable on free tier - RAG retrieval works!]",
@@ -722,23 +729,16 @@ DB_POOL_MIN_IDLE=5
 ### Performance
 
 **Vector Search Timing:**
+
 - Small datasets (<1K chunks): ~100ms
 - Medium datasets (1K-10K chunks): ~1-3s
 - Large datasets (>10K chunks): ~3-5s
 
 **Optimization:** Use IVFFlat index (already configured), implement caching
 
-## 🤝 Contributing
+## 👥 Author
 
-See [FRD.MD](docs/FRD.MD) for detailed functional requirements and implementation guidelines.
-
-## 📄 License
-
-This project is licensed under the MIT License.
-
-## 👥 Authors
-
-- **Northbay Team**
+- **Bassam Almahdy**
 
 ## 🙏 Acknowledgments
 
@@ -756,6 +756,7 @@ This project is licensed under the MIT License.
 For comprehensive documentation, see:
 
 ### 🤖 RAG System Documentation
+
 - **[🔄 RAG Flow Guide](docs/RAG_FLOW_EXPLANATION.md)** - Complete 9-step RAG pipeline explanation with performance metrics
 - **[🤗 HuggingFace Setup](docs/HUGGINGFACE_SETUP.md)** - Token setup, model configuration, and troubleshooting
 - **[🧠 Models Explained](docs/MODELS_EXPLAINED.md)** - Embedding vs LLM: What they do and why we need both
@@ -764,6 +765,7 @@ For comprehensive documentation, see:
 - **[🐳 Docker Guide](docs/DOCKER.md)** - Docker setup with HuggingFace configuration
 
 ### 📋 Project Documentation
+
 - **[📋 RAG Technical Spec](docs/RAG_CHAT_FRD.md)** - Complete RAG implementation specifications
 - **[✨ Code Quality](docs/CODE_QUALITY.md)** - Spotless & Checkstyle setup and usage guide
 - **[🔧 Technical Decisions](docs/AGENT.MD)** - Implementation plan and technical choices
